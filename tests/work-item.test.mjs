@@ -111,3 +111,16 @@ test("keeps supported equals syntax and repeated acceptance criteria", async t =
   assert.equal(item.request, "Keep all metadata");
   assert.deepEqual(item.acceptanceCriteria, ["First criterion", "Second criterion"]);
 });
+
+test("/intake exposes a checkpoint-based resume path before new intake", async () => {
+  const command = await readFile(new URL("../commands/intake.md", import.meta.url), "utf8");
+  const resume = command.indexOf("## Resume an existing work item");
+  const create = command.indexOf("## Create a new work item");
+  assert.ok(resume >= 0 && create > resume, "resume must be documented before create");
+  const resumeSection = command.slice(resume, create);
+  assert.match(resumeSection, /`resume <work-id>`/);
+  assert.match(resumeSection, /work-item\.mjs resume <work-id>/);
+  assert.match(resumeSection, /\.agents\/work\/<work-id>\/progress\.md/);
+  assert.match(resumeSection, /do not\s+fall through to creation/i);
+  assert.match(command.slice(create), /work-item\.mjs create --request/);
+});
