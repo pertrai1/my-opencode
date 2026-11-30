@@ -288,7 +288,7 @@
           "SONARQUBE_PROJECT_KEY",
           "sonarsource/sonarqube-mcp:1.30.0.4763@sha256:a85875c818d6235fee1ec815e29b0a33a6ef3dd9ef43c63fb4bc018a3bd9443c",
         ],
-        "disabled": true,
+        "disabled": false,
       },
       "codescene": {
         "type": "local",
