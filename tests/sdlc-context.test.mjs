@@ -62,3 +62,13 @@ test("handoff examples stay inside the delivery contract", () => {
   assert.match(core, /In\s+`tdd-orchestrator` handoffs, cite only spec scenarios, existing tests, and\s+public API examples, within the delivery handoff contract/);
   assert.match(core, /Preserve the test author's public-evidence-only boundary through TDD/);
 });
+
+test("only a human-approved no-sync archive skips main spec updates", () => {
+  const coupling = skills["sdlc-closure"].match(/### Archive coupling\n([\s\S]*?)\n### /)?.[1] ?? "";
+  assert.match(coupling, /workflow permits it and the human explicitly approves archive\s+without sync/);
+  assert.match(coupling, /openspec archive <change> --store <id> --skip-specs --yes --json/);
+  assert.match(coupling, /archive\.specsUpdated.*false/);
+  assert.match(coupling, /never retry without `--skip-specs`/i);
+  assert.match(coupling, /Do not use `--no-validate`/);
+  assert.match(coupling, /ordinary\s+archive path after verified sync or when no deltas exist, do not add this flag/);
+});

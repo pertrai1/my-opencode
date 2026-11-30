@@ -20,6 +20,7 @@ Pick by situation. For how the pieces connect, see the [architecture diagram](AR
 | You need to read an unfamiliar codebase without changing it | `explore` agent | Read-only subagent for codebase reconnaissance. |
 | You are refining an agent prompt, command, or handoff | `prompt-agent` | Does not edit files unless asked. |
 | You want to learn by building, not have it built | `socratic-code-mentor` skill | Say "teach me" or "hints only". You write the core; it does the rest. |
+| You want to be taught a specific topic with resources materials created throughtout the learning process | `teach` skill | Say "teach me X". |
 
 A common order for risky work: `/blindspot`, then `/interview`, then `/prototype` if the uncertainty is visual or about flow, then plan. Start implementation in a fresh session seeded with the plan and notes; see [implementation notes](agents/work-items.md#implementation-notes).
 

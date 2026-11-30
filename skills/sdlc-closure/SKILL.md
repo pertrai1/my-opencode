@@ -125,7 +125,24 @@ When a change has delta specs and the user requests sync or archive, keep sync a
 ### Archive coupling
 
 - Never run `openspec archive` while sync work is unresolved or still in flight.
-- Treat failed or incomplete sync as an archive blocker unless the user explicitly chooses an allowed no-sync path and the workflow permits it.
+- Treat failed or incomplete sync as an archive blocker. Only take the no-sync
+  path when the workflow permits it and the human explicitly approves archive
+  without sync. Record the decision as skipped, not synced. Sync still in
+  flight blocks archive.
+- After the human approval and readiness gates above, use `--skip-specs` for
+  the approved no-sync path. A plain archive can apply unapplied deltas.
+  For a named store, retain the resolved store ID; omit `--store <id>` only
+  for a repo-local OpenSpec root:
+
+  ```sh
+  openspec archive <change> --store <id> --skip-specs --yes --json
+  ```
+
+- Do not use `--no-validate`. Check that the result identifies the approved
+  planning root and change, and reports `archive.specsUpdated: false`. If the
+  flag is unsupported, the command fails, or the result does not match, stop and
+  report the outcome; never retry without `--skip-specs`. For the ordinary
+  archive path after verified sync or when no deltas exist, do not add this flag.
 
 ### Verification routing rules
 
