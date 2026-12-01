@@ -3,23 +3,30 @@ description: Create or resume a tracker-neutral durable work item for a user req
 agent: sdlc-orchestrator
 ---
 
-Use the tracker-neutral work-item intake workflow in the target repository.
+Use the tracker-neutral work-item intake workflow. Resolve the absolute
+`<target-root>` of the selected target checkout, not the harness directory or
+the current package subdirectory. If the target is unclear, ask before
+continuing. Use that same root for all work-item commands and checkpoint reads.
 
 Intake arguments: $ARGUMENTS
 
 ## Resume an existing work item
 
-Treat `resume <work-id>` as the explicit resume form of `/intake`. Handle a
-leading `resume` before classifying a new request. If the ID is missing or
-ambiguous, ask for one full ID (use `work-item.mjs list` if helpful). If lookup
-fails or the checkpoint is missing or unreadable, report the problem. Do not
-fall through to creation.
+Treat `resume <work-id>` as the explicit resume form of `/intake`. Only
+bare `resume` or `resume` followed by a `wi-`-prefixed token enters this path.
+For example, `resume button fails to enable playback` is a new request.
+
+For a missing ID, ask for one full ID (use `work-item.mjs list --root
+"<target-root>"` if helpful). Require exactly one valid ID for lookup. If the
+ID is malformed, lookup fails, or the checkpoint is missing or unreadable,
+report the problem. Do not fall through to creation.
 
 ```sh
-node ~/.config/opencode/scripts/work-item.mjs resume <work-id>
+node ~/.config/opencode/scripts/work-item.mjs resume <work-id> --root "<target-root>"
 ```
 
-The result is intake metadata only. Read `.agents/work/<work-id>/progress.md`
+The result is intake metadata only. Read
+`<target-root>/.agents/work/<work-id>/progress.md`
 and reconstruct the session checklist from it. Return the existing ID, record
 path, current execution state, blockers, and next action from the checkpoint,
 not the original intake `nextAction`.
@@ -31,8 +38,10 @@ not the original intake `nextAction`.
 3. Create the durable local record with:
 
 ```sh
-node ~/.config/opencode/scripts/work-item.mjs create --request "<request>" --type <type> --risk <risk> --route <route>
+node ~/.config/opencode/scripts/work-item.mjs create --root "<target-root>" --request "<request>" --type <type> --risk <risk> --route <route>
 ```
+
+Pass the request as one shell-quoted literal argument.
 
 1. Include repeated `--acceptance "..."` arguments when acceptance criteria are already clear.
 2. Return the generated work ID, record path, classification, next action, and any unresolved questions.
