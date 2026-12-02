@@ -40,7 +40,11 @@ Unknown options fail before any artifacts are written, so a typo such as
 `--root`, `--request`, `--type`, `--owner`, `--risk`, `--route`, `--acceptance`
 (repeatable), and `--next`; both `--name value` and `--name=value` are accepted.
 
-Resume or inspect a work item with:
+In OpenCode, run `/intake resume <work-id>` to resume an existing item from its
+checkpoint, without creating a new record. The command uses the same target
+checkout for the lookup and checkpoint, including when you open OpenCode from
+a nested package. Ordinary requests such as `/intake resume button fails`
+still create a new item. From the target repository root in a terminal, use:
 
 ```sh
 node ~/.config/opencode/scripts/work-item.mjs resume <work-id>

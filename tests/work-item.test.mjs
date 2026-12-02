@@ -111,3 +111,57 @@ test("keeps supported equals syntax and repeated acceptance criteria", async t =
   assert.equal(item.request, "Keep all metadata");
   assert.deepEqual(item.acceptanceCriteria, ["First criterion", "Second criterion"]);
 });
+
+test("/intake exposes a checkpoint-based resume path before new intake", async () => {
+  const command = await readFile(new URL("../commands/intake.md", import.meta.url), "utf8");
+  const resume = command.indexOf("## Resume an existing work item");
+  const create = command.indexOf("## Create a new work item");
+  assert.ok(resume >= 0 && create > resume, "resume must be documented before create");
+  const resumeSection = command.slice(resume, create);
+  assert.match(resumeSection, /`resume <work-id>`/);
+  assert.match(resumeSection, /work-item\.mjs resume <work-id> --root "<target-root>"/);
+  assert.match(resumeSection, /resume button fails to enable playback.*new request/);
+  assert.match(resumeSection, /followed by a `wi-`-prefixed token/);
+  assert.match(resumeSection, /<target-root>\/\.agents\/work\/<work-id>\/progress\.md/);
+  assert.match(resumeSection, /do not\s+fall through to creation/i);
+  assert.match(command.slice(create), /work-item\.mjs create --root "<target-root>" --request/);
+});
+
+test("explicit target root keeps work records together from a nested directory", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "work-item-nested-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const nested = path.join(root, "packages", "ui");
+  await mkdir(nested, { recursive: true });
+
+  const cli = fileURLToPath(new URL("../scripts/work-item.mjs", import.meta.url));
+  const invoke = (...args) => spawnSync(process.execPath, [cli, ...args], {
+    cwd: nested, encoding: "utf8", timeout: 10_000,
+  });
+  const request = "resume button fails to enable playback";
+  const created = invoke("create", "--root", root, "--request", request, "--next", "Reproduce controls");
+  assert.equal(created.status, 0, created.stderr);
+  const item = JSON.parse(created.stdout);
+  const workRoot = path.join(root, ".agents", "work");
+  const checkpointPath = path.join(workRoot, item.id, "progress.md");
+  const checkpoint = "# Progress\n\n## Next action\n\nVerify keyboard navigation.\n";
+  await writeFile(checkpointPath, checkpoint);
+
+  const implicit = invoke("resume", item.id);
+  assert.equal(implicit.status, 1);
+  assert.match(implicit.stderr, /ENOENT/);
+
+  const resumed = invoke("resume", item.id, "--root", root);
+  assert.equal(resumed.status, 0, resumed.stderr);
+  const metadata = JSON.parse(resumed.stdout);
+  assert.equal(metadata.id, item.id);
+  assert.equal(metadata.request, request);
+  assert.equal(metadata.nextAction, "Reproduce controls");
+  assert.equal(await readFile(checkpointPath, "utf8"), checkpoint);
+
+  const missingId = item.id.replace(/[0-9a-f]$/, digit => digit === "a" ? "b" : "a");
+  const missing = invoke("resume", missingId, "--root", root);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /ENOENT/);
+  assert.deepEqual(await readdir(workRoot), [item.id]);
+  assert.deepEqual(await readdir(nested), []);
+});
