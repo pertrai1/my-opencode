@@ -83,6 +83,13 @@ test('npx and Docker servers run pinned releases', async () => {
   }
 });
 
+test('the README uses the configured LLM Core MCP launch command', async () => {
+  const { servers } = await loadConfig();
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const command = servers['llm-core'].command.join(' ');
+  assert.ok(readme.includes('`' + command + '`'), 'README must show the exact MCP launch command');
+});
+
 test('the CodeScene guide and skill describe the configured registration', async () => {
   const { servers } = await loadConfig();
   const { command, environment } = servers.codescene;

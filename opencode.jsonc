@@ -246,7 +246,7 @@
       },
       "llm-core": {
         "type": "local",
-        "command": ["npx", "-y", "eslint-plugin-llm-core-mcp@0.31.0"],
+        "command": ["npx", "-y", "eslint-plugin-llm-core-mcp@0.33.0"],
         "timeout": {
           "startup": 120000,
         },
