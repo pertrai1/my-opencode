@@ -311,7 +311,7 @@ To evaluate the existing selection policy, run `node scripts/baseline-reviewer-r
 
 - **`mdn`** (remote) — MDN Web Docs reference and browser compatibility data. `https://mcp.mdn.mozilla.net/`
 - **`chrome-devtools`** (local) — Chrome automation and inspection. `--no-usage-statistics` turns off Google's usage statistics, and `--isolated` gives each run a temporary browser profile, so sign-ins do not persist between runs. `npx -y chrome-devtools-mcp@1.12.0`
-- **`llm-core`** (local) — lints files with `eslint-plugin-llm-core` rules. `npx -y eslint-plugin-llm-core-mcp@0.29.10`
+- **`llm-core`** (local) — lints files with `eslint-plugin-llm-core` rules. `npx -y eslint-plugin-llm-core-mcp@0.33.0`
 - **Optional repo tool: JSCPD** — duplicate-code detection for repositories where copy/paste logic is a real maintenance risk. Most useful as an optional input to `/code-review` and `architecture-reviewer` when a change adds or rewrites production logic across multiple files. Prefer its AI reporter for compact agent-facing output. Configure per repo with `.jscpd.json` when the team wants durable duplication checks.
 - **Optional repo tool: Knip** — unused files, exports, and dependencies analysis for JavaScript/TypeScript repositories. Useful when a repo accumulates dead code or stale dependencies, especially after refactors. Configure per repo with `knip.json` or equivalent package config when the team wants repeatable cleanup checks.
 - **Fallow** — its MCP server is configured but disabled by default. Enable it only in repositories where its dead-code analysis is needed.
