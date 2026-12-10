@@ -51,18 +51,23 @@ does not resolve unknown reach.
    an existing matching checkout with a current graph. If none is available,
    skip graph detection; do not fetch, switch branches, create a worktree, or
    build/update a graph. A new checkout does not come with a built graph.
-   Use a read-only graph endpoint with auto-watch off, or the read-only CLI
-   below if the installed version supports it. Otherwise use source fallback.
+   Before any graph query, confirm the graph database already exists at
+   `.code-review-graph/graph.db` or the configured data path. In `/code-review`,
+   use only a route that enforces read-only access and has auto-watch off.
+   With code-review-graph 2.3.7, skip both graph routes in `/code-review`:
+   `CRG_READ_ONLY=1` is ignored and opening the database can write even when
+   it already exists. If read-only support cannot be verified, use source fallback.
 2. Confirm the selected base is locally available with
    `git cat-file -e "<SHA from table>^{commit}"`. Record the scoped tracked paths
-   using `git diff --name-only --no-renames "<SHA from table>" "<head SHA>" --` for a committed
-   comparison, or `git diff --name-only --no-renames "<recorded HEAD SHA>" --` for uncommitted
+   using `git diff --name-only -z "<SHA from table>" "<head SHA>" --` for a committed
+   comparison, or `git diff --name-only -z "<recorded HEAD SHA>" --` for uncommitted
    work. If the base cannot be verified, skip graph detection. Inspect relevant
    untracked files directly; Git's tracked diff does not include them.
 3. Check graph freshness with
    `list_graph_stats_tool(repo_root="<absolute repo root>")`. Require
    `files_count > 0` and `_graph.head_matches_build == true`. When the MCP route
-   is unavailable, run `CRG_READ_ONLY=1 code-review-graph status --repo "<absolute repo root>" --json`.
+   is unavailable, and the CLI meets Step 1, run
+   `CRG_READ_ONLY=1 code-review-graph status --repo "<absolute repo root>" --json`.
    Require `files > 0` and nonempty `built_at_commit` and `current_sha` both
    matching the assessed checkout's HEAD. A reported incomplete build rules
    out both routes. For uncommitted work, also verify the graph was updated
@@ -82,8 +87,13 @@ does not resolve unknown reach.
    ```
 
 4. Compare the graph's reported changed paths (MCP: `changed_files`) with the
-   scoped tracked paths as repository-relative sets. For uncommitted work,
-   account for separately verified untracked paths if the tool includes them.
+   scoped tracked paths as repository-relative sets. If the graph reports
+   both ends of a rename and Git's name-only list reports only the destination,
+   use `git diff --name-status -z` with the same revisions to confirm the pair.
+   Ignore only an extra source path confirmed by a rename whose destination
+   appears in both sets. Include both paths when inspecting source consumers.
+   For uncommitted work, account for separately verified untracked paths if
+   the tool includes them.
    Treat missing, truncated, empty, or mismatched path lists as unusable for
    claiming coverage of a nonempty tracked diff, even if the tool reports success
    or zero risk. If the CLI version omits the full path list, use its results
