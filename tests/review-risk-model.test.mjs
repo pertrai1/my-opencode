@@ -19,7 +19,10 @@ const settings = { REVIEW_RISK_PROVIDER: "file://offline-generator.cjs", REVIEW_
 const configuredCases = () => cases({ env: settings });
 const output = `Review risk (reviewer): R2 + C0 + U0 = 2/6; focused (~10–20 min); override: none.
 Scope: supplied synthetic evidence only; exact revisions unresolved.
-Evidence: controlled wiring output, not a model assessment.
+Evidence:
+- Reach (R2): controlled wiring output.
+- Consequence (C0): not a model assessment.
+- Uncertainty (U0): fixed test fixture.
 Impact: no real repository inspected; graph not accessed.
 Focus / gaps: live judgment unverified; advisory, not approval.`;
 
@@ -68,6 +71,7 @@ test("generation and grading load actual canonical rubric and independent review
   assert.ok(messages.find(message => message.role === "system")?.content.includes(instructions()));
   assert.deepEqual(messages[1], { role: "user", content: "SCENARIO_EVIDENCE" });
   assert.match(messages.find(message => message.role === "system")?.content, /Do not substitute the evaluation checkout/);
+  assert.match(messages.find(message => message.role === "system")?.content, /Use three Evidence bullets, one per dimension/);
   assert.ok(grader().includes(instructions()));
   assert.match(grader(), /mechanically valid but unjustified low score still fails/);
   assert.match(grader(), /Ratings may differ/);

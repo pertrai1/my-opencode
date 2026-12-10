@@ -35,33 +35,56 @@ the remaining uncertainty. Missing graph evidence never means zero impact.
 
 ### Required graph call for shared-code handoffs
 
-Before assigning ratings for a shared-code change, run change detection against
-the resolved diff. Use the scoped head checkout and check graph freshness with
-`list_graph_stats_tool` using that checkout's absolute repository root.
+Run change detection before rating changes to shared runtime or helpers with
+multiple consumers, public contracts, or cross-repository configuration or
+instructions. If reach is unclear, attempt the same checks; a failed graph lookup
+does not resolve unknown reach.
 
 | Diff being assessed | Value to pass as `base` | Checkout |
 | --- | --- | --- |
-| Three-dot PR or revision comparison | Recorded merge-base SHA | Clean checkout at the recorded head SHA |
-| Direct base-to-head comparison | Recorded base SHA | Clean checkout at the recorded head SHA |
-| Working-tree handoff | Recorded HEAD SHA | The working tree being assessed |
+| Three-dot PR or revision comparison | Recorded merge-base SHA | Clean checkout at recorded head SHA |
+| Direct base-to-head comparison | Recorded base SHA | Clean checkout at recorded head SHA |
+| Committed local branch handoff | Recorded merge-base of the intended target branch and local head | Clean checkout at recorded local head SHA |
+| Uncommitted working-tree handoff | Recorded HEAD SHA | The working tree snapshot being assessed |
 
-Call the code-review-graph MCP tool with these arguments:
+1. Confirm the checkout matches the table. In read-only `/code-review`, use only
+   an existing matching checkout with a current graph. If none is available,
+   skip graph detection; do not fetch, switch branches, create a worktree, or
+   build/update a graph. A new checkout does not come with a built graph.
+   Use a read-only graph endpoint with auto-watch off, or the read-only CLI
+   below if the installed version supports it. Otherwise use source fallback.
+2. Confirm the selected base is locally available with
+   `git cat-file -e "<SHA from table>^{commit}"`. Record the scoped tracked paths
+   using `git diff --name-only --no-renames "<SHA from table>" "<head SHA>" --` for a committed
+   comparison, or `git diff --name-only --no-renames "<recorded HEAD SHA>" --` for uncommitted
+   work. If the base cannot be verified, skip graph detection. Inspect relevant
+   untracked files directly; Git's tracked diff does not include them.
+3. Check graph freshness with `list_graph_stats_tool` for the absolute repo root.
+   For uncommitted work, check that the code-review-graph index reflects the
+   current edits, not just that files are staged. A stats timestamp alone does
+   not establish the indexed revision. If freshness can't be shown, use source
+   fallback. When the preconditions hold, call:
 
-```text
-detect_changes_tool(repo_root="<absolute repo root>", base="<SHA from table>", detail_level="standard")
-```
+   ```text
+   detect_changes_tool(repo_root="<absolute repo root>", base="<SHA from table>", detail_level="standard")
+   ```
 
-If that MCP tool is unavailable or fails, run the CLI against the same checkout
-and SHA:
+   If the MCP route is unavailable or unusable and the same scope and freshness
+   preconditions hold, use the CLI with the same root and explicit base:
 
-```sh
-code-review-graph detect-changes --repo "$repo_root" --base "$diff_base"
-```
+   ```sh
+   CRG_READ_ONLY=1 code-review-graph detect-changes --repo "<absolute repo root>" --base "<SHA from table>"
+   ```
 
-Always pass the base explicitly. For working-tree handoffs, inspect relevant
-untracked files directly and check whether the index includes current edits.
-If neither route yields usable evidence for the scoped diff, state the blocker
-and inspect affected consumers and tests directly.
+4. Compare the graph's reported changed paths (MCP: `changed_files`) with the
+   scoped tracked paths as repository-relative sets. For uncommitted work,
+   account for separately verified untracked paths if the tool includes them.
+   Treat missing, truncated, empty, or mismatched path lists as unusable for
+   claiming coverage of a nonempty tracked diff, even if the tool reports success
+   or zero risk. If the CLI version omits the full path list, use its results
+   only as leads to confirm in source. Inspect the exact scoped diff, source,
+   consumers, and tests when coverage cannot be verified; report the blocker and any
+   remaining uncertainty.
 
 For a shared-code handoff, use the `Impact` line to name the relevant
 code-review-graph finding, what source or tests confirmed, and any remaining
@@ -102,15 +125,16 @@ need more time or different specialists.
 ## Compact handoff
 
 Keep the score line compact. Spell out Reach, Consequence, and Uncertainty
-with their ratings and a brief reason for each on separate lines under Evidence.
+with their ratings and a brief reason for each in three separate bullets under
+Evidence.
 
 ```text
 Review risk (proposed): R1 + C1 + U1 = 3/6; focused (~10–20 min); override: none.
 Scope: PR base <SHA> -> head <SHA> (merge-base <SHA> if used); or working-tree HEAD <SHA>, snapshot <files/time>.
 Evidence:
-- Reach (R1) <consumer evidence>.
-- Consequence (C1) <plausible failure>.
-- Uncertainty (U1) <known gaps>.
+- Reach (R1): <consumer evidence>.
+- Consequence (C1): <plausible failure>.
+- Uncertainty (U1): <known gaps>.
 Impact: <affected behavior/consumers>; graph <finding and freshness>; <source/test confirmation>; <remaining gap or fallback>.
 Focus / gaps: <review priorities and missing verification>; advisory, not approval.
 ```
@@ -120,15 +144,16 @@ reason within these lines. Compute an independent assessment before comparing th
 author's ratings; do not inherit the author's score or use it to suppress findings.
 If the author assessment is absent or stale, say so and assess the available scope.
 
-### Example from RTK PR #122
+### Example from the RTK shell-hook change
 
-A replay of the RTK shell-hook change at `74c0de0` surfaced graph coverage hints
+A replay of [pertrai1/my-opencode#122](https://github.com/pertrai1/my-opencode/pull/122)
+at `74c0de0890b70986c73c2fe90e8fe9b91b05a7b2` surfaced graph coverage hints
 for `rewrite` and `setup`. The focused tests exercised both through the plugin
 hook, using a stub RTK executable.
 
-> Impact: Shared shell command rewriting. The head-indexed graph flagged
-> `rewrite` and `setup` for coverage review. The focused tests exercised both
-> through the plugin hook. Live RTK integration remained unverified.
+```text
+Impact: Shared shell command rewriting; graph at the replay head flagged rewrite and setup; focused hook tests exercised both with a stub; live integration was not tested in the replay.
+```
 
 ## Validation boundary
 

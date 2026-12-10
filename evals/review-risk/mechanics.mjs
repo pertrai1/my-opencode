@@ -20,28 +20,43 @@ export default function checkMechanics(output) {
   const expected =
     overridden || +total >= 4 ? "deep" : +total >= 2 ? "focused" : "quick";
   if (budget !== expected) return fail("Budget does not match total/override");
-  if (lines[2]?.trimEnd() === "Evidence:") {
-    const expectedLabels = [
-      `- Reach (R${reach}) `,
-      `- Consequence (C${consequence}) `,
-      `- Uncertainty (U${uncertainty}) `,
-    ];
-    const evidence = lines.slice(3, 6);
-    if (expectedLabels.some((label, index) =>
-      !evidence[index]?.startsWith(label) || !evidence[index].slice(label.length).trim()
-    )) return fail("Expected evidence for each dimension matching the score");
-    lines.splice(2, 4, `Evidence: ${evidence.join(" ")}`);
+  const [, scope, evidenceHeading, ...body] = lines.filter((line) => line.trim());
+  if (!/^Scope: \S/.test(scope ?? ""))
+    return fail("Missing scope");
+  if (evidenceHeading?.trimEnd() !== "Evidence:")
+    return fail("Expected an Evidence heading followed by three separate bullets");
+
+  const impactAt = body.findIndex((line) => line.startsWith("Impact:"));
+  const [impact, focus, ...extra] = impactAt < 0 ? [] : body.slice(impactAt);
+  if (!/^Impact: \S/.test(impact ?? "") || !/^Focus \/ gaps: \S/.test(focus ?? "") || extra.length)
+    return fail("Expected one Impact line and one Focus / gaps line");
+
+  const evidence = [];
+  for (const line of body.slice(0, impactAt)) {
+    if (/^\s*[-*+]\s+/.test(line)) {
+      evidence.push(line.trim());
+    } else if (/^\s+\S/.test(line) && evidence.length) {
+      const prior = evidence.pop();
+      evidence.push(`${prior} ${line.trim()}`);
+    } else {
+      return fail("Expected three Evidence bullets; indent wrapped lines");
+    }
   }
-  const labels = ["Scope:", "Evidence:", "Impact:", "Focus / gaps:"];
-  if (
-    lines.length !== 5 ||
-    labels.some(
-      (label, index) =>
-        !lines[index + 1]?.startsWith(`${label} `) ||
-        !lines[index + 1].slice(label.length).trim(),
-    )
-  ) {
-    return fail("Missing scope, evidence, impact, or focus/gaps field");
+  const expectedLabels = [
+    ["Reach", "R", reach],
+    ["Consequence", "C", consequence],
+    ["Uncertainty", "U", uncertainty],
+  ];
+  if (evidence.length !== expectedLabels.length)
+    return fail("Expected three Evidence bullets: Reach, Consequence, Uncertainty");
+
+  for (const [index, [name, letter, rating]] of expectedLabels.entries()) {
+    const line = evidence.at(index) ?? "";
+    const entry = /^[-*+]\s+(\*\*|__)?(Reach|Consequence|Uncertainty) \(([RCU][0-2])\)\1(?:\s*[:–—-]\s*|\s+)(\S.*)$/.exec(line);
+    if (!entry || entry[2] !== name)
+      return fail(`Expected a ${name} Evidence bullet with a rating and reason`);
+    if (entry[3] !== `${letter}${rating}`)
+      return fail(`${name} Evidence rating does not match the score line`);
   }
   return {
     pass: true,

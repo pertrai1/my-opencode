@@ -24,7 +24,8 @@ supplied evidence. Do not substitute the evaluation checkout's revision or inven
 SHAs. Missing fixture revision IDs alone do not invalidate otherwise complete
 scenario evidence. State the limit in Scope / gaps.
 
-Return only the compact five-line assessment, starting Review risk (reviewer).
+Return only the compact handoff in the rubric’s format, starting Review risk
+(reviewer). Use three Evidence bullets, one per dimension.
 Assess independently; compare any supplied author claim, or say it is absent.
 Explain each rating, consumers, graph/source limits and review focus.`,
     },

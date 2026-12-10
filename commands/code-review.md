@@ -29,9 +29,9 @@ disagreement with reasons, including an absent or stale author assessment. Refre
 after meaningful changes or revision updates. The score does not replace findings,
 specialist selection, or human validation, and grants no publication permission.
 
-Reuse graph impact/review evidence only when it covers the assessed revisions;
-verify it against source. If missing, stale, or incomplete, inspect source and
-consumers directly and state uncertainty; missing evidence never means zero impact.
+Follow the rubric’s graph preflight without changing repository state. If the
+matching checkout, base, or current graph is unavailable, use the exact scoped
+diff and source fallback. Do not substitute another checkout’s graph results.
 
 ## Reviewer selection
 

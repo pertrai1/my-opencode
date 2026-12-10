@@ -6,13 +6,16 @@ import yaml from "js-yaml";
 import check from "../evals/review-risk/mechanics.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const candidate = (header) => `${header}
+const candidate = (header, r, c, u) => `${header}
 Scope: PR base a -> head b.
-Evidence: supplied evidence.
+Evidence:
+- Reach (R${r}): supplied evidence.
+- Consequence (C${c}): behavior inspected.
+- Uncertainty (U${u}): known gaps.
 Impact: consumers inspected.
 Focus / gaps: missing verification; advisory, not approval.`;
 const assessment = ([r = 0, c = 0, u = 0], total, budget, override = "none") => candidate(
-  `Review risk (proposed): R${r} + C${c} + U${u} = ${total}/6; ${budget} (heuristic); override: ${override}.`,
+  `Review risk (proposed): R${r} + C${c} + U${u} = ${total}/6; ${budget} (heuristic); override: ${override}.`, r, c, u,
 );
 
 test("mechanics enforce every rating combination, sum, budget and C2 override", () => {
@@ -36,19 +39,31 @@ test("mechanics reject malformed ratings, missing fields and invalid output", ()
   }
   for (const label of ["Scope", "Evidence", "Impact", "Focus / gaps"]) {
     assert.equal(check(valid.split("\n").filter((line) => !line.startsWith(`${label}:`)).join("\n")).pass, false);
+    if (label === "Evidence") continue;
     assert.equal(check(valid.replace(new RegExp(`${label}: [^\\n]+`), `${label}: `)).pass, false);
   }
   assert.equal(check(valid.replaceAll("\n", "\r\n")).pass, true);
 });
 
-test("mechanics accept separate evidence lines and check their ratings", () => {
-  const output = assessment([1, 1, 0], 2, "focused").replace(
-    "Evidence: supplied evidence.",
-    "Evidence:\n- Reach (R1) local callers.\n- Consequence (C1) recoverable failure.\n- Uncertainty (U0) tested paths.",
-  );
-  assert.equal(check(output).pass, true);
-  assert.equal(check(output.replace("Reach (R1)", "Reach (R2)")).pass, false);
-  assert.equal(check(output.replace("- Uncertainty (U0) tested paths.\n", "")).pass, false);
+test("mechanics accept Markdown Evidence styles and wrapped reasons", () => {
+  const valid = assessment([1, 1, 0], 2, "focused");
+  assert.equal(check(valid.replace("Evidence:", "Evidence:\n").replace(
+    "- Reach (R1): supplied evidence.",
+    "- **Reach (R1)** — supplied\n  evidence.",
+  )).pass, true);
+  assert.equal(check(valid.replace("Consequence (C1):", "Consequence (C1)")).pass, true);
+});
+
+test("mechanics reject a mismatched rating, missing reason, and old inline Evidence", () => {
+  const valid = assessment([1, 1, 0], 2, "focused");
+  const mismatch = check(valid.replace("Reach (R1)", "Reach (R2)"));
+  assert.equal(mismatch.pass, false);
+  assert.match(mismatch.reason, /rating does not match/);
+  assert.equal(check(valid.replace("- Uncertainty (U0): known gaps.\n", "")).pass, false);
+  assert.equal(check(valid.replace("Uncertainty (U0): known gaps.", "Uncertainty (U0):")).pass, false);
+  const legacy = check(valid.replace(/Evidence:[\s\S]+?(?=Impact:)/, "Evidence: R2 local callers.\n"));
+  assert.equal(legacy.pass, false);
+  assert.match(legacy.reason, /three separate bullets/);
 });
 
 test("R2 alone requires at least focused review without a separate override", () => {

@@ -2,7 +2,7 @@
 
 The [canonical proposed rubric](../../docs/agents/review-risk.md) owns ratings and
 budgets. `examples.yaml` contains five synthetic, hand-authored examples with
-evidence, separate semantic review notes, and candidate five-line assessments.
+evidence, separate semantic review notes, and candidate compact handoffs.
 They cover editorial docs, isolated behavior, shared runtime, a tiny authorization
 change, and unknown scope. They are discussion cases, not measured model outputs.
 
@@ -21,7 +21,7 @@ node --test tests/review-risk.test.mjs
 This configuration uses `echo` and the existing network-blocking preload. No
 model, judge, credential, new runner, or live call is needed. `mechanics.mjs`
 checks rating ranges, sum, budget/explicit override consistency, and required
-fields. It cannot tell whether an override was omitted from the evidence, whether
+fields, including three Evidence bullets whose ratings match the score line. It cannot tell whether an override was omitted from the evidence, whether
 a revision is real, or whether ratings and consumer claims are justified.
 
 Review semantic judgment separately against the supplied evidence and
