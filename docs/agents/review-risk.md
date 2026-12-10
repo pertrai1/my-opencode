@@ -33,6 +33,36 @@ changes or working-tree edits. If unavailable, stale, or incomplete, use source
 search, imports, callers, configuration consumers, and tests as fallback and state
 the remaining uncertainty. Missing graph evidence never means zero impact.
 
+### Required graph call for shared-code handoffs
+
+Before assigning ratings for a shared-code change, run change detection against
+the resolved diff. Use the scoped head checkout and check graph freshness with
+`list_graph_stats_tool` using that checkout's absolute repository root.
+
+| Diff being assessed | Value to pass as `base` | Checkout |
+| --- | --- | --- |
+| Three-dot PR or revision comparison | Recorded merge-base SHA | Clean checkout at the recorded head SHA |
+| Direct base-to-head comparison | Recorded base SHA | Clean checkout at the recorded head SHA |
+| Working-tree handoff | Recorded HEAD SHA | The working tree being assessed |
+
+Call the code-review-graph MCP tool with these arguments:
+
+```text
+detect_changes_tool(repo_root="<absolute repo root>", base="<SHA from table>", detail_level="standard")
+```
+
+If that MCP tool is unavailable or fails, run the CLI against the same checkout
+and SHA:
+
+```sh
+code-review-graph detect-changes --repo "$repo_root" --base "$diff_base"
+```
+
+Always pass the base explicitly. For working-tree handoffs, inspect relevant
+untracked files directly and check whether the index includes current edits.
+If neither route yields usable evidence for the scoped diff, state the blocker
+and inspect affected consumers and tests directly.
+
 For a shared-code handoff, use the `Impact` line to name the relevant
 code-review-graph finding, what source or tests confirmed, and any remaining
 verification gap. When graph evidence is unavailable or incomplete, name the
