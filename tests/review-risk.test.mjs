@@ -52,6 +52,8 @@ test("mechanics accept Markdown Evidence styles and wrapped reasons", () => {
     "- **Reach (R1)** — supplied\n  evidence.",
   )).pass, true);
   assert.equal(check(valid.replace("Consequence (C1):", "Consequence (C1)")).pass, true);
+  assert.equal(check(valid.replace("Consequence (C1):", "**Consequence (C1):**")).pass, true);
+  assert.equal(check(valid.replace(".\nScope:", ".  \nScope:")).pass, true);
 });
 
 test("mechanics reject a mismatched rating, missing reason, and old inline Evidence", () => {
@@ -61,6 +63,7 @@ test("mechanics reject a mismatched rating, missing reason, and old inline Evide
   assert.match(mismatch.reason, /rating does not match/);
   assert.equal(check(valid.replace("- Uncertainty (U0): known gaps.\n", "")).pass, false);
   assert.equal(check(valid.replace("Uncertainty (U0): known gaps.", "Uncertainty (U0):")).pass, false);
+  assert.equal(check(valid.replace("Uncertainty (U0): known gaps.", "**Uncertainty (U0)** —")).pass, false);
   const legacy = check(valid.replace(/Evidence:[\s\S]+?(?=Impact:)/, "Evidence: R2 local callers.\n"));
   assert.equal(legacy.pass, false);
   assert.match(legacy.reason, /three separate bullets/);

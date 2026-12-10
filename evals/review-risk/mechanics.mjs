@@ -7,7 +7,7 @@ export default function checkMechanics(output) {
   const [firstLine = ""] = lines;
   const header =
     /^Review risk \((?:proposed|reviewer)\): R([0-2]) \+ C([0-2]) \+ U([0-2]) = ([0-6])\/6; (quick|focused|deep) \([^\n]+\); override: (.+)\.$/.exec(
-      firstLine,
+      firstLine.trimEnd(),
     );
   if (!header) return fail("Invalid rating range or assessment header");
   const [, reach, consequence, uncertainty, total, budget, override] = header;
@@ -51,11 +51,11 @@ export default function checkMechanics(output) {
     return fail("Expected three Evidence bullets: Reach, Consequence, Uncertainty");
 
   for (const [index, [name, letter, rating]] of expectedLabels.entries()) {
-    const line = evidence.at(index) ?? "";
-    const entry = /^[-*+]\s+(\*\*|__)?(Reach|Consequence|Uncertainty) \(([RCU][0-2])\)\1(?:\s*[:–—-]\s*|\s+)(\S.*)$/.exec(line);
-    if (!entry || entry[2] !== name)
+    const line = (evidence.at(index) ?? "").replace(/^([-*+]\s+)(\*\*|__)([^*_]+)\2/, "$1$3");
+    const entry = /^[-*+]\s+(Reach|Consequence|Uncertainty) \(([RCU][0-2])\)(?=\s|[:–—-])(.+)$/.exec(line);
+    if (!entry || entry[1] !== name || !entry[3].trim().replace(/^[:–—-]\s*/, ""))
       return fail(`Expected a ${name} Evidence bullet with a rating and reason`);
-    if (entry[3] !== `${letter}${rating}`)
+    if (entry[2] !== `${letter}${rating}`)
       return fail(`${name} Evidence rating does not match the score line`);
   }
   return {
