@@ -2,7 +2,7 @@
 export default function checkMechanics(output) {
   const fail = (reason) => ({ pass: false, score: 0, reason });
   if (typeof output !== "string")
-    return fail("Expected a five-line assessment");
+    return fail("Expected a text assessment");
   const lines = output.trim().split(/\r?\n/);
   const [firstLine = ""] = lines;
   const header =
@@ -20,6 +20,18 @@ export default function checkMechanics(output) {
   const expected =
     overridden || +total >= 4 ? "deep" : +total >= 2 ? "focused" : "quick";
   if (budget !== expected) return fail("Budget does not match total/override");
+  if (lines[2]?.trimEnd() === "Evidence:") {
+    const expectedLabels = [
+      `- Reach (R${reach}) `,
+      `- Consequence (C${consequence}) `,
+      `- Uncertainty (U${uncertainty}) `,
+    ];
+    const evidence = lines.slice(3, 6);
+    if (expectedLabels.some((label, index) =>
+      !evidence[index]?.startsWith(label) || !evidence[index].slice(label.length).trim()
+    )) return fail("Expected evidence for each dimension matching the score");
+    lines.splice(2, 4, `Evidence: ${evidence.join(" ")}`);
+  }
   const labels = ["Scope:", "Evidence:", "Impact:", "Focus / gaps:"];
   if (
     lines.length !== 5 ||

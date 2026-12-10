@@ -102,12 +102,15 @@ need more time or different specialists.
 ## Compact handoff
 
 Keep the score line compact. Spell out Reach, Consequence, and Uncertainty
-with their ratings and a brief reason for each in the Evidence line below it.
+with their ratings and a brief reason for each on separate lines under Evidence.
 
 ```text
 Review risk (proposed): R1 + C1 + U1 = 3/6; focused (~10–20 min); override: none.
 Scope: PR base <SHA> -> head <SHA> (merge-base <SHA> if used); or working-tree HEAD <SHA>, snapshot <files/time>.
-Evidence: Reach (R1) <consumer evidence>. Consequence (C1) <plausible failure>. Uncertainty (U1) <known gaps>.
+Evidence:
+- Reach (R1) <consumer evidence>.
+- Consequence (C1) <plausible failure>.
+- Uncertainty (U1) <known gaps>.
 Impact: <affected behavior/consumers>; graph <finding and freshness>; <source/test confirmation>; <remaining gap or fallback>.
 Focus / gaps: <review priorities and missing verification>; advisory, not approval.
 ```

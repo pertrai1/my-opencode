@@ -41,6 +41,16 @@ test("mechanics reject malformed ratings, missing fields and invalid output", ()
   assert.equal(check(valid.replaceAll("\n", "\r\n")).pass, true);
 });
 
+test("mechanics accept separate evidence lines and check their ratings", () => {
+  const output = assessment([1, 1, 0], 2, "focused").replace(
+    "Evidence: supplied evidence.",
+    "Evidence:\n- Reach (R1) local callers.\n- Consequence (C1) recoverable failure.\n- Uncertainty (U0) tested paths.",
+  );
+  assert.equal(check(output).pass, true);
+  assert.equal(check(output.replace("Reach (R1)", "Reach (R2)")).pass, false);
+  assert.equal(check(output.replace("- Uncertainty (U0) tested paths.\n", "")).pass, false);
+});
+
 test("R2 alone requires at least focused review without a separate override", () => {
   assert.equal(check(assessment([2, 0, 0], 2, "focused")).pass, true);
   assert.equal(check(assessment([2, 0, 0], 2, "quick")).pass, false);
