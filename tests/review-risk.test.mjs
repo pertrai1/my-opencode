@@ -53,14 +53,22 @@ test("mechanics accept Markdown Evidence styles and wrapped reasons", () => {
   )).pass, true);
   assert.equal(check(valid.replace("Consequence (C1):", "Consequence (C1)")).pass, true);
   assert.equal(check(valid.replace("Consequence (C1):", "**Consequence (C1):**")).pass, true);
-  assert.equal(check(valid.replace(".\nScope:", ".  \nScope:")).pass, true);
+  assert.equal(check(valid.replace(".\nScope:", ".  \nScope:")
+    .replace("Evidence:\n", "Evidence:\n\n").replace("\nImpact:", "\n\nImpact:")).pass, true);
 });
 
 test("mechanics reject a mismatched rating, missing reason, and old inline Evidence", () => {
   const valid = assessment([1, 1, 0], 2, "focused");
-  const mismatch = check(valid.replace("Reach (R1)", "Reach (R2)"));
-  assert.equal(mismatch.pass, false);
-  assert.match(mismatch.reason, /rating does not match/);
+  for (const [before, after] of [["Reach (R1)", "Reach (R2)"],
+    ["Consequence (C1)", "Consequence (C2)"], ["Uncertainty (U0)", "Uncertainty (U1)"]]) {
+    const mismatch = check(valid.replace(before, after));
+    assert.equal(mismatch.pass, false);
+    assert.match(mismatch.reason, /rating does not match/);
+  }
+  assert.equal(check(valid.replace("Reach (R1): supplied evidence.", "Reach (R1)   ")).pass, false);
+  const reversed = valid.replace(/(- Reach[^\n]+)\n(- Consequence[^\n]+)/, "$2\n$1");
+  assert.equal(check(reversed).pass, false);
+  assert.equal(check(valid.replace("\nImpact:", "\n- Other: extra reason.\nImpact:")).pass, false);
   assert.equal(check(valid.replace("- Uncertainty (U0): known gaps.\n", "")).pass, false);
   assert.equal(check(valid.replace("Uncertainty (U0): known gaps.", "Uncertainty (U0):")).pass, false);
   assert.equal(check(valid.replace("Uncertainty (U0): known gaps.", "**Uncertainty (U0)** —")).pass, false);

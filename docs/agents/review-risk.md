@@ -59,11 +59,16 @@ does not resolve unknown reach.
    comparison, or `git diff --name-only --no-renames "<recorded HEAD SHA>" --` for uncommitted
    work. If the base cannot be verified, skip graph detection. Inspect relevant
    untracked files directly; Git's tracked diff does not include them.
-3. Check graph freshness with `list_graph_stats_tool` for the absolute repo root.
-   For uncommitted work, check that the code-review-graph index reflects the
-   current edits, not just that files are staged. A stats timestamp alone does
-   not establish the indexed revision. If freshness can't be shown, use source
-   fallback. When the preconditions hold, call:
+3. Check graph freshness with
+   `list_graph_stats_tool(repo_root="<absolute repo root>")`. Require
+   `files_count > 0` and `_graph.head_matches_build == true`. When the MCP route
+   is unavailable, run `CRG_READ_ONLY=1 code-review-graph status --repo "<absolute repo root>" --json`.
+   Require `files > 0` and nonempty `built_at_commit` and `current_sha` both
+   matching the assessed checkout's HEAD. A reported incomplete build rules
+   out both routes. For uncommitted work, also verify the graph was updated
+   for the assessed edits; matching commits alone only verify HEAD. If the
+   required fields are missing or freshness cannot be established, state that
+   freshness is unverified and use source fallback. Once verified, call:
 
    ```text
    detect_changes_tool(repo_root="<absolute repo root>", base="<SHA from table>", detail_level="standard")
@@ -132,9 +137,11 @@ Evidence.
 Review risk (proposed): R1 + C1 + U1 = 3/6; focused (~10–20 min); override: none.
 Scope: PR base <SHA> -> head <SHA> (merge-base <SHA> if used); or working-tree HEAD <SHA>, snapshot <files/time>.
 Evidence:
+
 - Reach (R1): <consumer evidence>.
 - Consequence (C1): <plausible failure>.
 - Uncertainty (U1): <known gaps>.
+
 Impact: <affected behavior/consumers>; graph <finding and freshness>; <source/test confirmation>; <remaining gap or fallback>.
 Focus / gaps: <review priorities and missing verification>; advisory, not approval.
 ```
