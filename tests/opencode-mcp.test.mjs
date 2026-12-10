@@ -89,7 +89,7 @@ test('the README uses the configured LLM Core MCP launch command', async () => {
   const command = servers['llm-core'].command.join(' ');
   const entries = readme.split(/\r?\n/).filter((line) => line.startsWith('- **`llm-core`** '));
   assert.equal(entries.length, 1, 'README must have exactly one llm-core server entry');
-  assert.ok(entries[0].includes('`' + command + '`'), 'The llm-core README entry must show the exact MCP launch command');
+  assert.ok(entries.some((entry) => entry.includes('`' + command + '`')), 'The llm-core README entry must show the exact MCP launch command');
 });
 
 test('the CodeScene guide and skill describe the configured registration', async () => {
