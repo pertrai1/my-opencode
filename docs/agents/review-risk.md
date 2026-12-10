@@ -33,6 +33,12 @@ changes or working-tree edits. If unavailable, stale, or incomplete, use source
 search, imports, callers, configuration consumers, and tests as fallback and state
 the remaining uncertainty. Missing graph evidence never means zero impact.
 
+For a shared-code handoff, use the `Impact` line to name the relevant
+code-review-graph finding, what source or tests confirmed, and any remaining
+verification gap. When graph evidence is unavailable or incomplete, name the
+fallback evidence and its limits. Graph risk scores and coverage hints guide
+inspection. Assign the rubric ratings from the evidence for the scoped change.
+
 ## Ratings
 
 Rate each dimension from 0 to 2 and add them for a total from 0 to 6.
@@ -71,7 +77,7 @@ Use roughly five lines, with short evidence rather than a checklist of ceremony:
 Review risk (proposed): R1 + C1 + U1 = 3/6; focused (~10–20 min); override: none.
 Scope: PR base <SHA> -> head <SHA> (merge-base <SHA> if used); or working-tree HEAD <SHA>, snapshot <files/time>.
 Evidence: R1 <consumer evidence>; C1 <plausible failure>; U1 <known gaps>.
-Impact: <affected behavior/consumers>; graph <freshness/source verification or fallback and uncertainty>.
+Impact: <affected behavior/consumers>; graph <finding and freshness>; <source/test confirmation>; <remaining gap or fallback>.
 Focus / gaps: <review priorities and missing verification>; advisory, not approval.
 ```
 
@@ -79,6 +85,16 @@ Reviewers use `Review risk (reviewer)` and add agreement or disagreement and the
 reason within these lines. Compute an independent assessment before comparing the
 author's ratings; do not inherit the author's score or use it to suppress findings.
 If the author assessment is absent or stale, say so and assess the available scope.
+
+### Example from RTK PR #122
+
+A replay of the RTK shell-hook change at `74c0de0` surfaced graph coverage hints
+for `rewrite` and `setup`. The focused tests exercised both through the plugin
+hook, using a stub RTK executable.
+
+> Impact: Shared shell command rewriting. The head-indexed graph flagged
+> `rewrite` and `setup` for coverage review. The focused tests exercised both
+> through the plugin hook. Live RTK integration remained unverified.
 
 ## Validation boundary
 
