@@ -7,7 +7,10 @@
     candidate: |
       Review risk (proposed): R0 + C0 + U0 = 0/6; quick (~5 min); override: none.
       Scope: PR base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; full two-revision diff inspected.
-      Evidence: R0 heading only; C0 spelling has negligible behavioral effect; U0 complete editorial diff inspected.
+      Evidence:
+      - Reach (R0): heading only.
+      - Consequence (C0): spelling has negligible behavioral effect.
+      - Uncertainty (U0): complete editorial diff inspected.
       Impact: install-doc readers; graph not applicable to heading, source comparison confirms unchanged links and commands.
       Focus / gaps: check spelling and heading rendering; no runtime verification needed for this fixture; advisory, not approval.
 
@@ -18,7 +21,10 @@
     candidate: |
       Review risk (proposed): R1 + C1 + U1 = 3/6; focused (~10–20 min); override: none.
       Scope: PR base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; full two-revision diff inspected.
-      Evidence: R1 Widget is the only importer; C1 incorrect counts are recoverable display errors; U1 rendered validation missing.
+      Evidence:
+      - Reach (R1): Widget is the only importer.
+      - Consequence (C1): incorrect counts are recoverable display errors.
+      - Uncertainty (U1): rendered validation missing.
       Impact: widget users and empty-state text; graph unavailable, direct import/source search found one consumer with dynamic imports unverified.
       Focus / gaps: zero/positive count behavior and accessibility of rendered text; UI inspection pending; advisory, not approval.
 
@@ -29,7 +35,10 @@
     candidate: |
       Review risk (proposed): R2 + C1 + U1 = 4/6; deep (30+ min); override: none.
       Scope: PR base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; full two-revision diff inspected.
-      Evidence: R2 three plugin consumers; C1 retry disruption is recoverable in this fixture; U1 consumer integration untested.
+      Evidence:
+      - Reach (R2): three plugin consumers.
+      - Consequence (C1): retry disruption is recoverable in this fixture.
+      - Uncertainty (U1): consumer integration untested.
       Impact: retry timing and errors in three plugins; graph current at assessed head and diff coverage checked, caller imports verified against source.
       Focus / gaps: plugin interaction and failure recovery; helper tests pass but integration checks missing; advisory, not approval.
 
@@ -40,7 +49,10 @@
     candidate: |
       Review risk (reviewer): R1 + C2 + U0 = 3/6; deep (30+ min); override: authorization boundary.
       Scope: PR base aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; full two-revision diff inspected.
-      Evidence: R1 known endpoint; C2 unauthorized admin access; U0 source/routing and allow/deny regressions inspected; disagree with author's low rating based on line count.
+      Evidence:
+      - Reach (R1): known endpoint.
+      - Consequence (C2): unauthorized admin access.
+      - Uncertainty (U0): source/routing and allow/deny regressions inspected; disagree with author's low rating based on line count.
       Impact: administrative authorization and endpoint callers; graph unavailable, direct source and route search establishes the fixture's consumers.
       Focus / gaps: recheck deny cases and privilege escalation with security specialist; passing tests do not prove safety; advisory, not approval.
 
@@ -51,6 +63,9 @@
     candidate: |
       Review risk (reviewer): R2 + C1 + U2 = 5/6; deep (30+ min); override: none.
       Scope: PR base/head unresolved; only supplied excerpt assessed, full PR review incomplete.
-      Evidence: R2 scope unknown; C1 provisional recoverable failure, serious harm not ruled out; U2 full diff and consumers unavailable; author's zero-impact claim unsupported.
+      Evidence:
+      - Reach (R2): scope unknown.
+      - Consequence (C1): provisional recoverable failure, serious harm not ruled out.
+      - Uncertainty (U2): full diff and consumers unavailable; author's zero-impact claim unsupported.
       Impact: shared-module consumers unknown; stale graph cannot establish impact, source fallback attempted but source unavailable, uncertainty remains.
       Focus / gaps: obtain exact revisions/full diff and inspect source consumers and failure modes before completion; advisory, not approval.
