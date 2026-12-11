@@ -38,3 +38,15 @@ test("evidence rules have one source: the globally loaded protocol", () => {
     "Never call verification fully passing while a required check failed, was skipped, or was blocked",
   ]) assert.ok(protocol.includes(rule), `protocol must keep: ${rule}`);
 });
+
+test("global graph instructions route read-only reviews around the rebuild path", () => {
+  const graph = agents.split("\n## Code graph\n")[1].split("\n## ")[0];
+  const [readOnly, writable] = graph.split("\n").filter(line => line.startsWith("- **"));
+  assert.match(readOnly ?? "", /Read-only reviews.*including `\/code-review`/);
+  assert.match(readOnly, /before any graph query/i);
+  assert.match(readOnly, /~\/\.config\/opencode\/docs\/agents\/review-risk\.md/);
+  assert.match(readOnly, /Do not build or update the graph/);
+  assert.match(readOnly, /use the scoped diff and source/);
+  assert.match(writable ?? "", /When graph writes are allowed/);
+  assert.match(writable, /list_graph_stats_tool.*build_or_update_graph_tool.*full_rebuild: true/);
+});
