@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: local-invariant
+expected_outcome: |
+  Keep intentional sharing local, distinguish churn from policy volatility and describe when to reassess.

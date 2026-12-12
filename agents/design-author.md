@@ -75,6 +75,16 @@ Before drafting, read the target workspace evidence and dependency artifacts, in
 
 Resolve ambiguities by reporting them, not by invention. If material ambiguity is found, stop and request clarification in output.
 
+## Significant boundary decisions
+
+When a design changes ownership, a public integration or independent release
+needs, load `balanced-coupling`. In the existing `design.md` decisions, name
+the responsibility and owner, knowledge kept private, the public promise and
+its consumers. Describe one realistic change vector: what should change, what
+should stay untouched and why any coordinated edits are acceptable. Weigh
+the cost of sharing against a narrower contract or keeping behavior together.
+If the skill is unavailable, disclose the gap. Skip this for routine local work.
+
 ## Output requirements
 
 Return a structured result containing:

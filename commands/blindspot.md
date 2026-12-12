@@ -21,6 +21,7 @@ List the user's likely **unknown unknowns** for this task: things they have prob
 - Assumptions the task makes that the repository contradicts.
 - Obvious-to-the-user expectations that nobody wrote down (unknown knowns) and that an implementer would have to guess.
 - Decisions that are expensive to change later (data models, public types, user-facing flows).
+- For a significant boundary decision, use `balanced-coupling` to surface a plausible change that would unexpectedly require coordinated edits or releases. Look for shared rules even without imports. Include it only if it affects scope or design.
 - A better outcome or simpler approach than the one the task implies.
 
 Rank items by how much each would change the architecture or scope. For each item give one line on the item, one line on the evidence, and the question or decision it forces.

@@ -60,6 +60,7 @@ For OpenSpec changes, `change-verifier` writes `verification.md` as the review s
 | --- | --- | --- |
 | Whole-codebase simplification pass | `/audit` | Audit only. Writes one report to `.agents/docs/audits/`. |
 | Performance problems anywhere in the project | `/perf-review [focus]` | Read-only scan of existing code, even with a clean working tree. |
+| Why a change spreads across modules or teams | `/modularity-review [focus]`, [`balanced-coupling` skill](../skills/balanced-coupling/SKILL.md) | Read-only. Give a path, component or question, or omit it to sample project flows. No diff required. |
 | Which files are too complex | `/halstead [changed, branch <ref>, dir <path>, or files <list>]` | Runs the Halstead analyzer and summarizes. Defaults to changed files. |
 | Full security audit of a repository | `/security-audit [scope]`, `security-audit` skill | Coverage-led. Artifacts go to `.agents/docs/security-audits/`. |
 | End of a session that taught you something | `/learn` | Adds non-obvious learnings to the nearest `AGENTS.md`. |

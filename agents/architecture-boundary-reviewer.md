@@ -27,6 +27,12 @@ Do not perform pre-implementation fitness review, reconstruct intended architect
 
 Do not edit files, apply patches, or change repository state.
 
+When a changed edge exposes knowledge across a boundary, use `balanced-coupling`
+to name what leaks and which consumer would have to change. Check the actual
+dependency, not just the type name. Keep this within the changed edge; unknown
+ownership or volatility alone is not a violation. If the skill is missing,
+note the limitation and continue the scoped review.
+
 Focus on evidence-backed findings in these areas:
 
 - imports or exports that cross intended layer or package boundaries

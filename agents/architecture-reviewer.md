@@ -47,6 +47,11 @@ Default assumption: post-implementation reviews are about the current change set
 or recent implementation, not the whole codebase, unless the caller explicitly
 asks for whole-codebase analysis.
 
+`/modularity-review` explicitly requests post-implementation review of existing
+code. For that command use its scope and response format, including the
+integration summary even with no findings, instead of the change-set default
+and verdict template below.
+
 Core concerns:
 
 - package boundaries and ownership
@@ -88,6 +93,14 @@ Phase B: Map the structure
   architecture or established local patterns.
 
 Phase C: Evaluate the relevant dimensions
+
+For significant boundary decisions or suspected cascading changes, load
+`balanced-coupling`. Assess what is shared, how expensive coordination is and
+why change is likely. In design review, challenge a plausible change vector:
+what should stay local, and why? In drift review, compare that expectation
+with actual callers and implicit copies of the same rule. Explain a concrete
+cascade, confidence and trade-off for any coupling finding. Retain justified
+sharing. If the skill is unavailable, disclose the limitation.
 
 - Package boundaries: does code live in the right module or package?
 - Dependency direction: do imports flow in the allowed direction?

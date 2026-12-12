@@ -31,6 +31,13 @@ boundary check when useful; do not demand a mutation framework for every task.
 
 Do not edit files, apply patches, or change repository state.
 
+When a changed integration promises to hide a detail from consumers, use
+`balanced-coupling` to identify an observable contract failure a test could
+miss. For example, could a new provider response shape change a caller's
+result while an adapter mock still passes? Stay within the diff and recommend
+assertions on public outcomes, not a particular internal design. If the skill
+is unavailable, note the gap and continue the test review.
+
 Focus on evidence-backed findings in these areas:
 
 - behavior changes without adequate tests

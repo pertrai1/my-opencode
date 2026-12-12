@@ -113,6 +113,8 @@ Commands that find unknowns before implementation and build understanding after 
 - [Proposed review-risk rubric](docs/agents/review-risk.md) — start here for advisory risk assessments during PR preparation, change handoffs, and independent review; includes evidence requirements and suggested review depth.
 - `agents/architecture-boundary-reviewer.md` — narrow, diff-only companion to `architecture-reviewer`; checks changed dependency and public-API edges for boundary violations.
 - `agents/architecture-reviewer.md` — broader architectural reviewer for pre-implementation fitness and post-implementation drift.
+- [`/modularity-review [focus]`](commands/modularity-review.md) — ask the architecture reviewer which changes would require coordinated edits or releases. It samples existing code even with a clean working tree and returns findings in chat. Try `/modularity-review src/orders` or `/modularity-review why does replacing a payment provider affect checkout?`.
+- The [Balanced Coupling skill](skills/balanced-coupling/SKILL.md) helps discovery, design and review assess shared knowledge, coordination cost and likelihood of change on demand. Significant designs name a change expected to stay local; review checks that expectation. [Evaluation cases](skills/balanced-coupling/evals/) cover both costly duplication and intentional sharing.
 - `agents/explore.md` — read-only reconnaissance agent for codebase analysis and safe shell/file inspection.
 - `agents/performance-reviewer.md` — reviews diffs for performance risks and optimization opportunities.
 - `agents/production-readiness-reviewer.md` — reviews diffs for reliability and production safety risks.
