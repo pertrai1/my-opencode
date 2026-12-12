@@ -33,7 +33,7 @@
   "agents": {
     "lean": {
       "description": "Lean default agent with a smaller first-call context. Uses local code tools by default and keeps heavier tools opt-in via the build and plan agents.",
-      "model": "openai/gpt-6.2-astra#high",
+      "model": "openai/gpt-6.3-astra#high",
       "mode": "primary",
       "permissions": [
         {
@@ -95,7 +95,7 @@
       ],
     },
     "plan": {
-      "model": "openai/gpt-6.2-astra",
+      "model": "openai/gpt-6.3-astra",
     },
   },
   "lsp": true,

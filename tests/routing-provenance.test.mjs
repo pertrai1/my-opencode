@@ -9,7 +9,7 @@ import {
 const SESSION_ID = "sess_opaque_01HXYZ";
 const TIMESTAMP = "2026-09-29T16:00:00.000Z";
 const CURRENT_AGENT = "lean";
-const CURRENT_MODEL = "openai/gpt-6.2-astra#high";
+const CURRENT_MODEL = "openai/gpt-6.3-astra#high";
 
 function typesafeResponse(choice, probabilities, confidence = 0.9) {
   return {
@@ -162,7 +162,7 @@ test("records an explicit agent selection bypass separately from Jev routing", (
     source: "explicit",
     route: "current",
     agent: "plan",
-    model: "openai/gpt-6.2-astra",
+    model: "openai/gpt-6.3-astra",
     accepted: false,
     reason: "explicit-selection-bypass",
   }, {
@@ -174,7 +174,7 @@ test("records an explicit agent selection bypass separately from Jev routing", (
   assert.equal(record.currentModel, CURRENT_MODEL);
   assert.equal(record.selectedRoute, "current");
   assert.equal(record.selectedAgent, "plan");
-  assert.equal(record.selectedModel, "openai/gpt-6.2-astra");
+  assert.equal(record.selectedModel, "openai/gpt-6.3-astra");
   assert.equal(record.accepted, false);
   assert.equal(record.fallback, false);
   assert.equal(record.explicitSelectionBypass, true);

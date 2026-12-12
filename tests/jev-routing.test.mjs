@@ -84,14 +84,14 @@ test("prompt hook keeps provider error text out of diagnostics and provenance", 
 
 test("an existing V2 session model bypasses the provider and is preserved", async (t) => {
   const { provider, switches, logs, submit } = await setup(t,
-    async () => ({ agent: "lean", model: { providerID: "openai", id: "gpt-6.2-astra", variant: "high" } }),
+    async () => ({ agent: "lean", model: { providerID: "openai", id: "gpt-6.3-astra", variant: "high" } }),
     async () => { assert.fail("a session with a model should bypass routing"); },
   );
   await submit();
   assert.equal(provider.mock.calls.length, 0);
   assert.deepEqual(switches, []);
   const record = logs.find(([value]) => value.event === "routing.decision")?.[0];
-  assert.equal(record.selectedModel, "openai/gpt-6.2-astra#high");
+  assert.equal(record.selectedModel, "openai/gpt-6.3-astra#high");
   assert.equal(record.explicitSelectionBypass, true);
 });
 

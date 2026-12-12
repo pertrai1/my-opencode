@@ -29,7 +29,7 @@ ANGULAR_SKILL_ANGULAR_ROOT="/absolute/path/to/angular-app" \
   --no-cache --no-share --no-progress-bar
 ```
 
-The live eval uses the existing `lean` agent and `openai/gpt-6.2-astra` model with
+The live eval uses the existing `lean` agent and `openai/gpt-6.3-astra` model with
 `high` reasoning. It makes paid model calls. Missing, blank, nonexistent, and
 non-directory roots return provider setup errors with no OpenCode calls.
 

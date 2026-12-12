@@ -12,7 +12,7 @@ Before installing, check `command -v node`, `node -v`, and `npm -v`, then run `n
 
 ## What's configured
 
-- **Models** — `opencode.jsonc` defaults to OpenAI `gpt-6.2-sol#high` and sets model-level `high` reasoning effort for `gpt-6.2-sol`. The inline `lean`, `build`, and `plan` agents use `gpt-6.2-astra#high`, `gpt-6.2-sol`, and `gpt-6.2-astra`, respectively. Jev routes use the same models as their agents. See the assignments below for Markdown agents.
+- **Models** — `opencode.jsonc` defaults to OpenAI `gpt-6.2-sol#high` and sets model-level `high` reasoning effort for `gpt-6.2-sol`. The inline `lean`, `build`, and `plan` agents use `gpt-6.3-astra#high`, `gpt-6.2-sol`, and `gpt-6.3-astra`, respectively. Jev routes use the same models as their agents. See the assignments below for Markdown agents.
 - **Default agent** — `lean`, a reduced-context build agent for routine local work. Use `build` for the full toolset and `plan` when you explicitly want planning behavior.
 - **Agent style guide** — `docs/agents/style-guide.md` documents the repository's guidance for agent responses, implementation notes, plans, code reviews, code comments, and user-facing documentation. The shared OpenCode instruction path is configured separately at `~/.config/opencode/docs/agents/style-guide.md`. The guide summarizes [Google's developer documentation style guide](https://developers.google.com/style) with repository-specific precedence rules.
 - **Providers** — `opencode.jsonc` overrides OpenAI settings. Other providers are managed through OpenCode's `/connect`.
@@ -36,8 +36,8 @@ computer after updating its configuration. See the [v2 permissions documentation
 
 | Model | Agents |
 | --- | --- |
-| `openai/gpt-6.2-astra#xhigh` | `architecture-reviewer`, `design-author`, `frontend-a11y-reviewer`, `proposal-author`, `task-planner` |
-| `openai/gpt-6.2-astra#high` | `prompt-agent` |
+| `openai/gpt-6.3-astra#xhigh` | `architecture-reviewer`, `design-author`, `frontend-a11y-reviewer`, `proposal-author`, `task-planner` |
+| `openai/gpt-6.3-astra#high` | `prompt-agent` |
 | `openai/gpt-6.2-sol#xhigh` | `architecture-boundary-reviewer`, `change-verifier`, `performance-reviewer`, `production-readiness-reviewer`, `sdlc-orchestrator`, `security-audit-reviewer`, `spec-author`, `spec-syncer`, `tdd-orchestrator`, `test-reviewer`, `type-author` |
 | `openai/gpt-6.2-sol#high` | `test-author` |
 | `openai/gpt-6.2-sol#medium` | `implementer` |
@@ -45,7 +45,7 @@ computer after updating its configuration. See the [v2 permissions documentation
 
 Subagents with configured models use those selections. A primary agent's configured model does not switch an existing session's selected model when you change agents; select the model separately for `sdlc-orchestrator` or `tdd-orchestrator` when its `#xhigh` tier matters. The same applies when switching among the inline `lean`, `build`, and `plan` agents.
 
-Command-level model selections are separate: `/code-review` configures `openai/gpt-6.2-astra`, `/halstead` configures `openai/gpt-6-luna#medium`, and `/audit` configures `openai/gpt-6.2-astra#xhigh`.
+Command-level model selections are separate: `/code-review` configures `openai/gpt-6.3-astra`, `/halstead` configures `openai/gpt-6-luna#medium`, and `/audit` configures `openai/gpt-6.3-astra#xhigh`.
 
 ## Language and framework guidance
 
@@ -270,7 +270,7 @@ Example record:
   "timestamp": "2026-09-29T16:00:00.000Z",
   "source": "jev",
   "currentAgent": "lean",
-  "currentModel": "openai/gpt-6.2-astra#high",
+  "currentModel": "openai/gpt-6.3-astra#high",
   "selectedRoute": "build",
   "selectedAgent": "build",
   "selectedModel": "openai/gpt-6.2-sol",

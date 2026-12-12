@@ -22,7 +22,7 @@ export const ROUTES = {
     permissionProfile: "developer-local",
     sideEffectLevel: "local",
     agent: "lean",
-    model: "openai/gpt-6.2-astra#high",
+    model: "openai/gpt-6.3-astra#high",
   },
   build: {
     description: "Use the build agent for a concrete implementation or debugging request with moderate complexity.",
@@ -38,7 +38,7 @@ export const ROUTES = {
     permissionProfile: "review-only",
     sideEffectLevel: "limited",
     agent: "plan",
-    model: "openai/gpt-6.2-astra",
+    model: "openai/gpt-6.3-astra",
   },
 };
 
