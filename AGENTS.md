@@ -32,11 +32,13 @@ When changing this OpenCode configuration repository (`~/.config/opencode`), inc
 
 ## Code graph
 
-The `code-review-graph` MCP server builds a local graph of the current git repository and updates it while the session runs. The `explore` agent uses the read-only `code-review-graph-explore` server instead.
+The `code-review-graph` MCP server builds a local graph of the current git repository and updates it while the session runs. The `explore` agent uses the query tools exposed by `code-review-graph-explore` instead.
 
 - Use the graph only inside a git repository. Never build one for a home directory, temporary folder, or other non-repository workspace.
-- Before exploring or changing code in a repository, call `list_graph_stats_tool`. If `files_count` is 0 or `_graph.head_matches_build` is false, call `build_or_update_graph_tool` with `full_rebuild: true`. Incremental updates only compare against `HEAD~1`, so they do not cover a first build, a pull, or a branch switch. If you cannot call the build tool, as with `explore`, report that the graph is missing or stale and continue with text search.
-- Use the graph before broad text search for structural questions: `get_minimal_context_tool` to orient, `query_graph_tool` or `traverse_graph_tool` for callers, callees, and imports, `get_impact_radius_tool` before changing shared code, and `detect_changes_tool` or `get_review_context_tool` when reviewing a diff.
+- **Read-only reviews, including `/code-review`:** Before any graph query, follow the read-only preflight in `~/.config/opencode/docs/agents/review-risk.md`. Do not build or update the graph. If the preflight cannot pass, use the scoped diff and source instead.
+- **When graph writes are allowed:** Before exploring or changing code in a repository, call `list_graph_stats_tool`. If `files_count` is 0 or `_graph.head_matches_build` is false, call `build_or_update_graph_tool` with `full_rebuild: true`. Use a full rebuild for a missing or stale graph, such as after a first checkout, pull, or branch switch.
+- For other read-only exploration, do not build or update the graph. If the graph is missing or stale, report the limitation and use text search.
+- When the graph is usable, prefer it to broad text search for structural questions: `get_minimal_context_tool` to orient, `query_graph_tool` or `traverse_graph_tool` for callers, callees, and imports, `get_impact_radius_tool` before changing shared code, and `detect_changes_tool` or `get_review_context_tool` when reviewing a diff.
 - Treat graph results as leads. Confirm them by reading the code before editing or reporting a finding.
 - If the server is unavailable, or the repository has no supported source files, say so and use text search instead. Do not describe analysis as graph-based when the graph was not used.
 

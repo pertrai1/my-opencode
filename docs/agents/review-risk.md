@@ -47,16 +47,19 @@ does not resolve unknown reach.
 | Committed local branch handoff | Recorded merge-base of the intended target branch and local head | Clean checkout at recorded local head SHA |
 | Uncommitted working-tree handoff | Recorded HEAD SHA | The working tree snapshot being assessed |
 
-1. Confirm the checkout matches the table. In read-only `/code-review`, use only
-   an existing matching checkout with a current graph. If none is available,
-   skip graph detection; do not fetch, switch branches, create a worktree, or
-   build/update a graph. A new checkout does not come with a built graph.
+1. Confirm the checkout matches the table. In a read-only review (including
+   `/code-review`), use only an existing matching checkout with a current
+   graph. If none is available, skip graph detection; do not fetch, switch
+   branches, create a worktree, or build/update a graph.
    Before any graph query, confirm the graph database already exists at
-   `.code-review-graph/graph.db` or the configured data path. In `/code-review`,
-   use only a route that enforces read-only access and has auto-watch off.
-   With code-review-graph 2.3.7, skip both graph routes in `/code-review`:
+   `.code-review-graph/graph.db` or the configured data path. For a read-only
+   review, use only a route that enforces read-only access and has auto-watch off.
+   With code-review-graph 2.3.7, skip both graph routes in read-only reviews:
    `CRG_READ_ONLY=1` is ignored and opening the database can write even when
    it already exists. If read-only support cannot be verified, use source fallback.
+   These checks govern review tool calls, not OpenCode startup. For a session
+   that must not write graph files, disable the graph startup plugin and
+   auto-watch before opening the checkout.
 2. Confirm the selected base is locally available with
    `git cat-file -e "<SHA from table>^{commit}"`. Record the scoped tracked paths
    using `git diff --name-only -z "<SHA from table>" "<head SHA>" --` for a committed
