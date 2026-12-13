@@ -26,6 +26,21 @@ untracked changes, recording HEAD and the inspected snapshot (files and observat
 time). Refresh after meaningful edits, new evidence, or base/head changes; an
 assessment belongs to the recorded revisions, not permanently to the PR.
 
+For uncommitted work, set `REVIEW_HEAD` to the recorded HEAD SHA and capture
+the two tracked layers separately from the repository root:
+
+```sh
+GIT_OPTIONAL_LOCKS=0 git -c diff.autoRefreshIndex=false diff --cached --name-only -z "$REVIEW_HEAD" --
+GIT_OPTIONAL_LOCKS=0 git -c diff.autoRefreshIndex=false diff --name-only -z --
+```
+
+The first compares HEAD to the index (staged); the second compares the index
+to disk (unstaged). Read the related patches with the same comparisons,
+replacing `--name-only -z` with `--no-ext-diff --no-textconv`. Preserve the
+layer for each finding and inspect relevant untracked paths separately. Do not
+use a single HEAD-to-disk comparison in place of these layers: an unstaged
+revert can hide a staged change at the same path.
+
 Reuse existing code-graph impact evidence before changing or reviewing shared
 code. Check graph freshness against the assessed revisions and verify reported
 callers/importers against source. A graph current at HEAD may still omit PR
@@ -63,9 +78,10 @@ does not resolve unknown reach.
 2. Confirm the selected base is locally available with
    `git cat-file -e "<SHA from table>^{commit}"`. Record the scoped tracked paths
    using `git diff --name-only -z "<SHA from table>" "<head SHA>" --` for a committed
-   comparison, or `git diff --name-only -z "<recorded HEAD SHA>" --` for uncommitted
-   work. If the base cannot be verified, skip graph detection. Inspect relevant
-   untracked files directly; Git's tracked diff does not include them.
+   comparison, or the union of the separate staged and unstaged path lists
+   above for uncommitted work. Keep both layer receipts. If the base cannot be
+   verified, skip graph detection. Inspect relevant untracked files directly;
+   Git's tracked diffs do not include them.
 3. Check graph freshness with
    `list_graph_stats_tool(repo_root="<absolute repo root>")`. Require
    `files_count > 0` and `_graph.head_matches_build == true`. When the MCP route
@@ -96,7 +112,11 @@ does not resolve unknown reach.
    Ignore only an extra source path confirmed by a rename whose destination
    appears in both sets. Include both paths when inspecting source consumers.
    For uncommitted work, account for separately verified untracked paths if
-   the tool includes them.
+   the tool includes them. Even an exact path match cannot establish graph
+   coverage of staged content that differs from disk. Use the staged patch
+   and index source (for example, `git show ":path/to/file"` for an existing
+   staged file) for that version. Limit any graph claim to the verified
+   on-disk layer; do not alter the user's staging area to make the graph agree.
    Treat missing, truncated, empty, or mismatched path lists as unusable for
    claiming coverage of a nonempty tracked diff, even if the tool reports success
    or zero risk. If the CLI version omits the full path list, use its results

@@ -20,6 +20,8 @@ scope and uncertainty rather than claiming a complete PR or revision review.
 
 For an ordinary working-tree review, retain staged, unstaged, and relevant
 untracked changes; record HEAD and the files/time of the inspected snapshot.
+Use the rubric's separate staged and unstaged comparisons. Preserve both
+layers in the specialist handoff even if their changes cancel in a net diff.
 Read the shared [proposed review-risk rubric](../docs/agents/review-risk.md).
 In a target repository, load it from the installed path
 `~/.config/opencode/docs/agents/review-risk.md`.
@@ -107,7 +109,14 @@ Then use the `difit-review` skill to review the same scoped diff, attach finding
 as local Difit comments, and launch Difit. For a PR or revision comparison, pass
 the assessed revisions or PR URL supported by the installed viewer. If that view
 is unavailable, report the limitation; do not display a working-tree diff as the
-PR review. Do not post remote comments or publish changes as part of this command.
+PR review. For a working-tree review, pass the captured patch via standard
+input (`difit -` when supported). Use separate views if one net diff would
+lose a layer. Do not use `--include-untracked` in this read-only command:
+some Difit versions change the Git index. If the viewer cannot display the
+captured scope without changing repository state, report that limitation and
+return the findings in the review.
+
+Do not post remote comments or publish changes as part of this command.
 
 In your final synthesis:
 
@@ -121,4 +130,5 @@ Focus on evidence-backed regressions, convention mismatches, unnecessary
 complexity, divergence from the surrounding code's intent, and the selected
 specialists' findings. Keep required human validation visible.
 
-If there are no findings, say so explicitly and still launch Difit for the diff.
+If there are no findings, say so explicitly and launch Difit when the same
+scope can be displayed without changing repository state.

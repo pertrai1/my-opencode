@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import ts from "typescript";
 import yaml from "js-yaml";
@@ -120,6 +123,7 @@ test("global trigger and review command resolve to the one shared rubric", () =>
   assert.match(command, /Do not remove a router-selected reviewer/);
   assert.match(command, /Independently assess reach, consequence, and uncertainty/);
   assert.match(command, /Do not post remote comments or publish changes/);
+  assert.match(command, /Do not use `--include-untracked` in this read-only command/);
 });
 
 test("PR and explicit base/head comparisons resolve reproducible revisions", () => {
@@ -130,4 +134,40 @@ test("PR and explicit base/head comparisons resolve reproducible revisions", () 
     assert.match(scope, /resolve and record the exact base and head SHAs/i);
     assert.match(scope, /record (?:the |its )?merge-base SHA/i);
   }
+});
+
+test("documented working-tree diff commands preserve both layers and the Git index", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "review-risk-scope-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const env = { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" };
+  const git = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" });
+  const write = (path, content) => writeFileSync(join(cwd, path), content);
+  const helper = "shared helper.js";
+  const oldCode = "export const value = 1;\n";
+  const stagedCode = "export const value = 200;\n";
+  git("init", "--quiet");
+  write(helper, oldCode);
+  write("README.md", "original\n");
+  git("add", "--", helper, "README.md");
+  git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "fixture");
+  const head = git("rev-parse", "HEAD").trim();
+  write(helper, stagedCode);
+  git("add", "--", helper);
+  write(helper, oldCode);
+  write("README.md", "changed\n");
+
+  const scope = read("docs/agents/review-risk.md");
+  const options = [...scope.matchAll(/^GIT_OPTIONAL_LOCKS=0 git -c diff\.autoRefreshIndex=false diff ((?:--cached )?--name-only -z(?: "\$REVIEW_HEAD")? --)$/gm)];
+  assert.equal(options.length, 2, "document a command for each Git diff layer");
+  const paths = (output) => output.split("\0").filter(Boolean);
+  const index = join(cwd, ".git", "index");
+  assert.deepEqual(paths(git("diff", "--name-only", "-z", head, "--")), ["README.md"]);
+  const before = readFileSync(index);
+  const layers = options.map(([, flags]) => paths(execFileSync("git", [
+    "-c", "diff.autoRefreshIndex=false", "diff",
+    ...flags.split(" ").map((flag) => flag === '"$REVIEW_HEAD"' ? head : flag),
+  ], { cwd, env: { ...env, GIT_OPTIONAL_LOCKS: "0" }, encoding: "utf8" })));
+  assert.deepEqual(layers, [[helper], ["README.md", helper]]);
+  assert.equal(git("show", `:${helper}`), stagedCode);
+  assert.deepEqual(readFileSync(index), before);
 });
