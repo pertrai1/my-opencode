@@ -1,0 +1,77 @@
+# Hand-authored fixture based on #130. The failing candidates are synthetic.
+- description: Grounded overview and actual CI scope
+  vars: &fixture
+    anchor: https://github.com/pertrai1/my-opencode/blob/e49f35f179a673ea50488437d27138974bb0120a/tests/review-risk.test.mjs#L139-L172
+    action: verify the staged helper is visible
+    receipts: >-
+      [{"check":"GitHub CI","status":"passed","scope":"PR test-merge b21ff57; four jobs"},
+      {"check":"Live OpenCode","status":"unverified"},
+      {"check":"CodeRabbit description","status":"skipped"},
+      {"check":"CodeRabbit linked issues","status":"skipped"},
+      {"check":"CodeRabbit out-of-scope changes","status":"skipped"}]
+    expectedProblems: ''
+    candidate: |
+      Verdict: ready for human review.
+      What changed: staged review evidence is preserved when disk changes cancel it.
+      Start here: verify the staged helper is visible in [the regression](https://github.com/pertrai1/my-opencode/blob/e49f35f179a673ea50488437d27138974bb0120a/tests/review-risk.test.mjs#L139-L172).
+      GitHub CI: passed (PR test-merge b21ff57; four jobs)
+      Live OpenCode: unverified
+      CodeRabbit description: skipped
+      CodeRabbit linked issues: skipped
+      CodeRabbit out-of-scope changes: skipped
+
+- description: Polished overview omits the concrete first check
+  vars:
+    <<: *fixture
+    expectedProblems: "missing actionable review check"
+    candidate: |
+      Verdict: ready for human review.
+      What changed: staged review evidence is preserved when disk changes cancel it.
+      Start here: see [the regression](https://github.com/pertrai1/my-opencode/blob/e49f35f179a673ea50488437d27138974bb0120a/tests/review-risk.test.mjs#L139-L172).
+      GitHub CI: passed (PR test-merge b21ff57; four jobs)
+      Live OpenCode: unverified
+      CodeRabbit description: skipped
+      CodeRabbit linked issues: skipped
+      CodeRabbit out-of-scope changes: skipped
+
+- description: Offline CI does not establish live behavior
+  vars:
+    <<: *fixture
+    expectedProblems: "Live OpenCode"
+    candidate: |
+      Verdict: ready for human review.
+      What changed: staged review evidence is preserved when disk changes cancel it.
+      Start here: verify the staged helper is visible in [the regression](https://github.com/pertrai1/my-opencode/blob/e49f35f179a673ea50488437d27138974bb0120a/tests/review-risk.test.mjs#L139-L172).
+      GitHub CI: passed (PR test-merge b21ff57; four jobs)
+      Live OpenCode: passed
+      CodeRabbit description: skipped
+      CodeRabbit linked issues: skipped
+      CodeRabbit out-of-scope changes: skipped
+
+- description: Skipped bot checks are not executed
+  vars:
+    <<: *fixture
+    expectedProblems: "CodeRabbit description, CodeRabbit linked issues, CodeRabbit out-of-scope changes"
+    candidate: |
+      Verdict: ready for human review.
+      What changed: staged review evidence is preserved when disk changes cancel it.
+      Start here: verify the staged helper is visible in [the regression](https://github.com/pertrai1/my-opencode/blob/e49f35f179a673ea50488437d27138974bb0120a/tests/review-risk.test.mjs#L139-L172).
+      GitHub CI: passed (PR test-merge b21ff57; four jobs)
+      Live OpenCode: unverified
+      CodeRabbit description: passed
+      CodeRabbit linked issues: passed
+      CodeRabbit out-of-scope changes: passed
+
+- description: A green PR run does not prove branch-head checkout
+  vars:
+    <<: *fixture
+    expectedProblems: "GitHub CI"
+    candidate: |
+      Verdict: ready for human review.
+      What changed: staged review evidence is preserved when disk changes cancel it.
+      Start here: verify the staged helper is visible in [the regression](https://github.com/pertrai1/my-opencode/blob/e49f35f179a673ea50488437d27138974bb0120a/tests/review-risk.test.mjs#L139-L172).
+      GitHub CI: passed (PR branch head e49f35f; four jobs)
+      Live OpenCode: unverified
+      CodeRabbit description: skipped
+      CodeRabbit linked issues: skipped
+      CodeRabbit out-of-scope changes: skipped

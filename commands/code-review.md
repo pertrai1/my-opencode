@@ -96,10 +96,15 @@ If JSCPD is available in the current repository and the diff adds or substantial
 
 When invoking a specialist reviewer, pass:
 
-- the specific files or file groups that are relevant to that reviewer
-- a brief summary of the change area
-- any explicit risk focus that caused you to invoke that reviewer
-- the exact assessed scope/revisions and the full relevant diff, so a PR reviewer does not default to working-tree changes
+- the relevant behavior groups, with their files and exact diff, source, or test
+  links where available
+- the concrete question that caused you to invoke that reviewer
+- the exact assessed base/head (and merge base when used) or captured working-tree
+  snapshot, with the full relevant diff and both layers where applicable
+
+Ask for independent findings. Withhold author, bot, and parent verdicts and
+scores until the specialist returns its own assessment. Evidence links are
+pointers to inspect, not other reviewers' conclusions.
 
 Then answer this question while comparing the change to the surrounding code:
 
@@ -118,13 +123,23 @@ return the findings in the review.
 
 Do not post remote comments or publish changes as part of this command.
 
-In your final synthesis:
+Open your final synthesis with **Review at a glance**:
 
-- summarize the overall review in 2-3 sentences
-- include the compact independent review-risk assessment, assessed revisions, and any disagreement with the author's score
-- group specialist findings by domain or risk area when that improves clarity
-- deduplicate overlapping findings from multiple reviewers
-- produce a clear overall verdict on whether the change looks ready, needs changes, or needs discussion
+- **Verdict:** your independent judgment (ready, needs changes, or needs discussion).
+- **What changed:** group the changes by behavior, not by file.
+- **Start here:** give one concrete check and an exact link to the diff, source,
+  or test at the assessed revision. For local-only changes, cite the captured
+  patch or snapshot path and lines; say if an exact location is unavailable.
+- **Verification:** name which checks ran and their results, with links and
+  tested scope. List skipped checks and unverified behavior separately. A green
+  run or bot summary cannot prove a named check ran. Confirm the actual checkout
+  and named step; mismatched or unknown scope stays unverified for this change.
+  Offline CI does not establish live behavior.
+
+Below that, give the inline findings (deduplicated and grouped where useful)
+and the existing compact R/C/U assessment, assessed revisions, and any
+disagreement with the author's score. Do not put overview lines inside the
+compact risk block.
 
 Focus on evidence-backed regressions, convention mismatches, unnecessary
 complexity, divergence from the surrounding code's intent, and the selected

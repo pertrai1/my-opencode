@@ -171,3 +171,36 @@ test("documented working-tree diff commands preserve both layers and the Git ind
   assert.equal(git("show", `:${helper}`), stagedCode);
   assert.deepEqual(readFileSync(index), before);
 });
+
+test("the final synthesis starts with a verdict and actionable overview before findings and risk", () => {
+  const command = read("commands/code-review.md");
+  const synthesis = command.split("Open your final synthesis with **Review at a glance**:").at(1);
+  assert.ok(synthesis, "require the overview at the start of final synthesis");
+  const [overview = "", detail = ""] = synthesis.split("Below that,");
+  assert.deepEqual(
+    [...overview.matchAll(/^- \*\*([^*]+):\*\*/gm)].map((match) => match.at(1)),
+    ["Verdict", "What changed", "Start here", "Verification"],
+  );
+  const prose = overview.replace(/\s+/g, " ");
+  assert.match(prose, /Verdict:\*\* your independent judgment/);
+  assert.match(prose, /What changed:\*\* group the changes by behavior/);
+  assert.match(prose, /Start here:\*\* give one concrete check and an exact link/);
+  assert.match(prose, /Verification:\*\* name which checks ran and their results/);
+  assert.match(prose, /List skipped checks and unverified behavior separately/);
+  assert.match(prose, /Confirm the actual checkout and named step/);
+  assert.match(prose, /mismatched or unknown scope stays unverified/);
+  assert.match(prose, /Offline CI does not establish live behavior/);
+  assert.match(detail, /inline findings[\s\S]+existing compact R\/C\/U assessment/);
+});
+
+test("the specialist handoff provides exact evidence without revealing prior judgments", () => {
+  const command = read("commands/code-review.md");
+  const handoff = command.match(/When invoking a specialist reviewer, pass:([\s\S]*?)Then answer this question/)?.at(1);
+  assert.ok(handoff, "require a specialist handoff before synthesis");
+  const prose = handoff.replace(/\s+/g, " ");
+  assert.match(prose, /relevant behavior groups, with their files and exact diff, source, or test links/);
+  assert.match(prose, /exact assessed base\/head .*captured working-tree snapshot/);
+  assert.match(prose, /full relevant diff and both layers where applicable/);
+  assert.match(prose, /Ask for independent findings/);
+  assert.match(prose, /Withhold author, bot, and parent verdicts and scores until the specialist returns its own assessment/);
+});
