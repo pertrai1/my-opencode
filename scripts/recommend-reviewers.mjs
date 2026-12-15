@@ -10,7 +10,12 @@ export async function recommendReviewers(change, client) {
 
 function gitOutput(args) {
   // Porcelain status columns and path whitespace are data; remove only Git's final LF.
-  return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).replace(/\n$/, "");
+  // Status can refresh the index under an optional lock; diff has its own refresh setting.
+  return execFileSync("git", ["-c", "diff.autoRefreshIndex=false", ...args], {
+    env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" },
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).replace(/\n$/, "");
 }
 
 export function changeSummary(files) {

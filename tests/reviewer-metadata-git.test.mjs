@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, utimesSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -21,7 +21,7 @@ function repository(t, paths) {
   git("add", "--", ...paths);
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "fixture baseline");
   const metadata = () => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "--eval", `import { changeMetadata } from ${JSON.stringify(router)}; console.log(JSON.stringify(changeMetadata()));`], { cwd, env: environment, encoding: "utf8" }));
-  return { git, write, metadata };
+  return { cwd, git, write, metadata };
 }
 
 for (const [path, counter, extension] of [
@@ -83,4 +83,29 @@ test("real Git clean and newly added files retain their metadata states", t => {
   assert.equal(added.files, "A  scripts/new.mjs");
   assert.equal(added.summary.newFileCount, 1);
   assert.equal(added.summary.scriptFiles, 1);
+});
+
+test("reviewer metadata leaves stale index stat data and staged content intact", t => {
+  const repo = repository(t, ["cache.md", "scripts/helper.mjs", "notes.md"]);
+  repo.git("config", "diff.autoRefreshIndex", "true");
+  const cacheFile = join(repo.cwd, "cache.md");
+  utimesSync(cacheFile, 1_600_000_000, 1_600_000_000);
+  repo.git("update-index", "--refresh");
+  utimesSync(cacheFile, 1_600_000_100, 1_600_000_100);
+  repo.write("scripts/helper.mjs", "staged only\n");
+  repo.git("add", "--", "scripts/helper.mjs");
+  repo.write("scripts/helper.mjs", "original\n");
+  repo.write("notes.md", "working tree change\n");
+
+  const index = join(repo.cwd, ".git", "index");
+  const stagedBefore = repo.git("ls-files", "--stage");
+  const before = readFileSync(index);
+  const result = repo.metadata();
+
+  assert.equal(readFileSync(index).equals(before), true, "metadata collection must not rewrite the index");
+  assert.equal(repo.git("ls-files", "--stage"), stagedBefore);
+  assert.equal(result.files, " M notes.md\nMM scripts/helper.mjs");
+  assert.equal(result.summary.fileCount, 2);
+  assert.match(result.stat, /notes\.md/);
+  assert.doesNotMatch(result.stat, /helper\.mjs/);
 });
