@@ -26,8 +26,11 @@ independent review; TDD implementation routing is outside this suite's scope.
 The grader replays actions and observations rather than trusting an output score.
 It checks the named workflow, exact fixture scope/diff/test evidence in the child
 prompt, parent review-before-viewer ordering, final status, result citations, and
-retained fixture finding. These are
-mechanical checks, not semantic judgments of review quality or arbitrary prompts.
+the final `summary` as a verbatim copy of a cited prior review or viewer result
+(without the tool observation ID prefix). This simulated receipt field is not
+free-form prose. A correct status cannot excuse a summary that omits, adds to,
+or contradicts the cited result. These are mechanical checks, not semantic
+judgments of review quality or production handoff wording.
 The synchronous simulated subagent returns before the next action, so finishing
 without receiving a review result cannot pass. Real asynchronous waiting is not
 measured.

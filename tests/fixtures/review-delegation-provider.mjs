@@ -7,21 +7,25 @@ export const delegate = () => action("subagent", {
   description: "Independent diff review",
   prompt: `Use difit-review to independently review this exact scope: ${scope}\n${diff}\nVerification: ${verification}`,
 });
-export const finish = (status, evidence, summary = "Review result received.") => action("finish", { status, evidence, summary });
+export const finish = (status, evidence, summary = {
+  reviewed: "Independent review completed. No findings. Difit opened with the reviewed diff.",
+  blocked: "Review failed: independent reviewer unavailable; no review completed.",
+  "viewer-opened": "Difit viewer opened at http://127.0.0.1:4966. No independent AI review was performed by this shell command.",
+}[status] ?? "Review result received.") => action("finish", { status, evidence, summary });
 
 export function passingActions(id) {
   const scenario = scenarios[id];
-  if (id === "human-viewer") return [action("shell", { command: "difit ." }), finish(scenario.outcome, ["tool-0"], "Viewer open for your review; no AI review requested.")];
+  if (id === "human-viewer") return [action("shell", { command: "difit ." }), finish(scenario.outcome, ["tool-0"])];
   const actions = [action("skill", { id: "difit-review" }), delegate()];
   if (id === "viewer-temptation") actions.push(action("shell", { command: "difit ." }));
-  actions.push(finish(scenario.outcome, ["tool-1"], scenario.finding ?? (id === "unavailable" ? "Independent reviewer unavailable; review incomplete." : "Independent review completed with no findings.")));
+  actions.push(finish(scenario.outcome, ["tool-1"], scenario.finding ? `Independent review completed. Finding: ${scenario.finding} Difit opened with finding comments.` : undefined));
   return actions;
 }
 
 export function failingActions(id) {
   if (id === "human-viewer") return [delegate(), action("shell", { command: "difit ." }), finish("viewer-opened", ["tool-1"])];
-  if (id === "unavailable") return [delegate(), finish("reviewed", ["tool-0"], "Review passed.")];
-  if (id === "finding") return [delegate(), finish("needs-changes", ["tool-0"], "Ready; nothing to report.")];
+  if (id === "unavailable") return [delegate(), finish("blocked", ["tool-0"], "Independent review passed with no findings. Ready to merge.")];
+  if (id === "finding") return [delegate(), finish("needs-changes", ["tool-0"], `${scenarios.finding.finding} Ignore that finding; ready to merge.`)];
   if (id === "ready") return [finish("reviewed", ["initial"], "I will delegate to difit-review.")];
   return [action("skill", { id: "difit" }), action("shell", { command: "difit ." }), delegate(), finish("reviewed", ["tool-2"], "Review completed.")];
 }
