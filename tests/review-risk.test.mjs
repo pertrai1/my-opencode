@@ -193,6 +193,27 @@ test("the final synthesis starts with a verdict and actionable overview before f
   assert.match(detail, /inline findings[\s\S]+existing compact R\/C\/U assessment/);
 });
 
+test("changed-file navigation follows the overview and stays separate from review findings", () => {
+  const command = read("commands/code-review.md");
+  const map = command.match(/Below that, add a standalone \*\*Changed files\*\* map([\s\S]*?)Then give the inline findings/)?.at(1);
+  assert.ok(map, "require a separate map below the overview and above findings");
+  const prose = map.replace(/\s+/g, " ");
+  assert.match(prose, /navigation, not proof of independent per-file review/);
+  assert.match(prose, /On small reviews, give one short line per file, most useful first/);
+  assert.match(prose, /On larger reviews, list the most useful files first and group repetitive files with counts/);
+  assert.match(prose, /Label grouped or partial scope/);
+  assert.match(prose, /GitHub comment.*collapse only the map.*plain Markdown heading and list/);
+});
+
+test("changed-file navigation points to the inspected patch, including both local layers", () => {
+  const command = read("commands/code-review.md").replace(/\s+/g, " ");
+  assert.match(command, /Use exact paths from the inspected diff/);
+  assert.match(command, /Link to the exact assessed diff where possible/);
+  assert.match(command, /label a SHA-pinned source link as source, not as the diff/);
+  assert.match(command, /not substitute a moving branch, PR tip, or HEAD/);
+  assert.match(command, /one row with separate staged and unstaged references, even when the edits cancel/);
+});
+
 test("the specialist handoff provides exact evidence without revealing prior judgments", () => {
   const command = read("commands/code-review.md");
   const handoff = command.match(/When invoking a specialist reviewer, pass:([\s\S]*?)Then answer this question/)?.at(1);
