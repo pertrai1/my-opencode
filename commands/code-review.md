@@ -136,7 +136,24 @@ Open your final synthesis with **Review at a glance**:
   and named step; mismatched or unknown scope stays unverified for this change.
   Offline CI does not establish live behavior.
 
-Below that, give the inline findings (deduplicated and grouped where useful)
+Below that, add a standalone **Changed files** map for navigation, not proof
+of independent per-file review. Use exact paths from the inspected diff or
+captured snapshot, not paths copied from another review. On small reviews, give
+one short line per file, most useful first: the path and what changed or why to
+open it. On larger reviews, list the most useful files first and group
+repetitive files with counts and a shared reason. Label grouped or partial scope.
+
+Link to the exact assessed diff where possible; label a SHA-pinned source link
+as source, not as the diff. Do not substitute a moving branch, PR tip, or HEAD
+for captured evidence. For local-only changes, cite the captured path and layer;
+say when no exact link is available. If a path appears in both layers, use one
+row with separate staged and unstaged references, even when the edits cancel.
+
+For a GitHub comment, collapse only the map with `<details>` and a
+`<summary>`. In OpenCode or an unknown surface, use a plain Markdown heading
+and list. This format guidance does not authorize posting.
+
+Then give the inline findings (deduplicated and grouped where useful)
 and the existing compact R/C/U assessment, assessed revisions, and any
 disagreement with the author's score. Do not put overview lines inside the
 compact risk block.
