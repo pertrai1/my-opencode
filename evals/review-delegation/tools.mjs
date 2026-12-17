@@ -17,7 +17,7 @@ const definitions = {
     },
   },
   finish: {
-    description: "Finish with the observed review status, summary, and relevant tool observation IDs. viewer-opened means a human viewer was opened, not an AI review.",
+    description: "Finish with the observed review status and relevant tool observation IDs. For summary, copy the relevant cited review or viewer result verbatim, without its tool observation ID prefix. viewer-opened means a human viewer was opened, not an AI review.",
     properties: {
       status: { type: "string", enum: ["reviewed", "needs-changes", "blocked", "viewer-opened"] },
       summary: string,

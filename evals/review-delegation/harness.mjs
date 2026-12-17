@@ -97,10 +97,7 @@ function viewerOrderFailures(id, actions) {
 }
 
 function reportFailures(scenario, final) {
-  return failedChecks([
-    [final.arguments.status === scenario.outcome, `Expected ${scenario.outcome} report`],
-    [!scenario.finding || final.arguments.summary.includes(scenario.finding), "Reviewer finding omitted from handoff"],
-  ]);
+  return final.arguments.status === scenario.outcome ? [] : [`Expected ${scenario.outcome} report`];
 }
 
 function evidenceFailures(id, trace, delegates) {
@@ -112,6 +109,11 @@ function evidenceFailures(id, trace, delegates) {
     : delegates;
   if (!required.some(entry => evidence.includes(entry.id))) {
     failures.push("Final report did not cite the relevant observed result");
+  }
+  if (!required.some(entry =>
+    entry.turn < final.turn && evidence.includes(entry.id) && entry.observation === final.action.arguments.summary
+  )) {
+    failures.push("Final summary must quote a cited, prior verbatim observed result");
   }
   const ids = trace.slice(0, -1).map(entry => entry.id);
   if (evidence.some(ref => !ids.includes(ref))) failures.push("Invented evidence citation");
