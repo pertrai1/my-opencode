@@ -23,6 +23,8 @@ ordered observations available before a handoff. No session parser or agent runs
 A recommendation should name the symptom, observed count and scope, local
 evidence reference, smallest action (including none), and the test that could
 change the decision. Missing evidence is not proof of incorrect behavior.
+Duplicate cited call or result IDs leave the linkage unverified; order does not
+resolve the ambiguity.
 
 ## Run offline
 

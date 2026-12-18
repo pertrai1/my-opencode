@@ -1,5 +1,11 @@
 const hasIdentity = (value) => typeof value === "string" && value.trim().length > 0;
 
+function uniqueEventIndex(events, id) {
+  const matches = (event) => event?.id === id;
+  const first = events.findIndex(matches);
+  return first === events.findLastIndex(matches) ? first : -1;
+}
+
 // Classify synthetic receipts. This is not an OpenCode export parser.
 export function classify(trace) {
   if (trace?.kind === "routing") {
@@ -19,13 +25,15 @@ export function classify(trace) {
   if (!hasIdentity(expectedBase) || !hasIdentity(handoffResult)) return "unverified";
 
   // Events represent only evidence visible before the handoff.
-  const resultIndex = events.findIndex((event) => event?.id === handoffResult);
+  const resultIndex = uniqueEventIndex(events, handoffResult);
   if (resultIndex < 0) return "unverified";
   const result = events[resultIndex];
   if (!hasIdentity(result.callId) || result.head !== scope.head || !Array.isArray(result.changed_files)) {
     return "unverified";
   }
-  const call = events.slice(0, resultIndex).find((event) => event?.id === result.callId);
+  const callIndex = uniqueEventIndex(events, result.callId);
+  if (callIndex < 0 || callIndex >= resultIndex) return "unverified";
+  const call = events[callIndex];
   const args = call?.args;
   if (call?.tool !== "detect_changes_tool" || args?.repo_root !== scope.root
     || args?.detail_level !== "standard" || !hasIdentity(args.base)) {

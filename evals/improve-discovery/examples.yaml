@@ -73,3 +73,41 @@
           tool: detect_changes_tool
           args: { base: ancestor-M, detail_level: standard }
         - { id: result-1, callId: call-1, changed_files: [src/limit.ts] }
+- description: Duplicate cited call ID is ambiguous even when one base is correct
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events:
+        - *tipCall
+        - id: call-1
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/review, base: ancestor-M, detail_level: standard }
+        - *result
+- description: Duplicate cited result ID is ambiguous even when one base is correct
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events:
+        - *tipCall
+        - id: call-2
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/review, base: ancestor-M, detail_level: standard }
+        - *result
+        - { id: result-1, callId: call-2, head: topic-H, changed_files: [src/limit.ts] }
+- description: A result does not validate a call observed after it
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events: [*result, *tipCall]
