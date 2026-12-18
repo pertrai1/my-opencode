@@ -41,3 +41,35 @@
       kind: routing
       events:
         - { id: decision-1, type: routing.decision, accepted: true }
+- description: Empty routing trace is not evidence of acceptance
+  vars:
+    expected: no-accepted-decision
+    trace: { kind: routing, events: [] }
+- description: Rejected route is not evidence of acceptance
+  vars:
+    expected: no-accepted-decision
+    trace:
+      kind: routing
+      events:
+        - { id: decision-1, type: routing.decision, accepted: false }
+- description: Missing graph scope remains unverified
+  vars:
+    expected: unverified
+    trace: { kind: graph, comparison: three-dot, events: [] }
+- description: Missing graph events remain unverified
+  vars:
+    expected: unverified
+    trace: { kind: graph, comparison: three-dot, scope: *scope, handoffResult: result-1 }
+- description: Matching missing graph identities do not establish a match
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: { mergeBase: ancestor-M }
+      handoffResult: result-1
+      events:
+        - id: call-1
+          tool: detect_changes_tool
+          args: { base: ancestor-M, detail_level: standard }
+        - { id: result-1, callId: call-1, changed_files: [src/limit.ts] }

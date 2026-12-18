@@ -17,6 +17,8 @@ ordered observations available before a handoff. No session parser or agent runs
   acceptance but no prompt-correlated result. The [routing plugin](../../plugins/jev-routing.ts)
   logs the decision before applying it. Recommend no patch. A later observation
   from the same session is not enough; check the outcome for the same attempt.
+  The offline case requires an actual accepted decision. A missing or rejected
+  decision does not satisfy that case. Outcome matching is not modeled here.
 
 A recommendation should name the symptom, observed count and scope, local
 evidence reference, smallest action (including none), and the test that could
