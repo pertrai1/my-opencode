@@ -1,0 +1,40 @@
+# Improve discovery: triage synthetic session evidence
+
+First discovery slice for [#131](https://github.com/pertrai1/my-opencode/issues/131).
+These are normalized test records, not native OpenCode logs. The graph events are
+ordered observations available before a handoff. No session parser or agent runs.
+
+## Triage
+
+- **Wrong three-dot base.** The handoff used `result-1` from `call-1`, which invoked
+  `detect_changes_tool` with the branch tip rather than the recorded merge base.
+  The changed-file list is identical in the correct-base control. In this
+  synthetic project there is one observed example, not evidence of recurrence.
+  Recommend correcting the tool argument and testing it with the matched control,
+  not adding a new skill: the existing [review guidance](../../docs/agents/review-risk.md)
+  already states the rule. Direct comparisons correctly use the recorded base.
+- **Accepted route, application unverified.** One synthetic `decision-1` records
+  acceptance but no prompt-correlated result. The [routing plugin](../../plugins/jev-routing.ts)
+  logs the decision before applying it. Recommend no patch. A later observation
+  from the same session is not enough; check the outcome for the same attempt.
+
+A recommendation should name the symptom, observed count and scope, local
+evidence reference, smallest action (including none), and the test that could
+change the decision. Missing evidence is not proof of incorrect behavior.
+
+## Run offline
+
+From the repository root with its pinned dependencies installed:
+
+```sh
+PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_CONFIG_DIR=.promptfoo \
+  node --require ./evals/failure-reporting/offline.js \
+  ./node_modules/promptfoo/dist/src/entrypoint.js eval \
+  -c evals/improve-discovery/promptfooconfig.yaml \
+  --no-cache --no-write --no-share --no-progress-bar
+```
+
+Passing means the classifier recognized the expected result, not that the
+recorded behavior was correct. Echo replays fixed inputs without a model or paid
+calls. There is no live-agent baseline. Next slices: define selected-export
+retention and redaction boundaries, then decide whether to pilot on opt-in input.

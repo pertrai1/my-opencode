@@ -1,0 +1,43 @@
+- description: Wrong three-dot base despite matching paths
+  vars:
+    expected: wrong-base
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: &scope { root: /fixture/review, head: topic-H, base: tip-B, mergeBase: ancestor-M }
+      handoffResult: result-1
+      events:
+        - &tipCall
+          id: call-1
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/review, base: tip-B, detail_level: standard }
+        - &result { id: result-1, callId: call-1, head: topic-H, changed_files: [src/limit.ts] }
+- description: Matched control changes only the base argument
+  vars:
+    expected: correct-base
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events:
+        - id: call-1
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/review, base: ancestor-M, detail_level: standard }
+        - *result
+- description: Direct comparison correctly uses the recorded base
+  vars:
+    expected: correct-base
+    trace:
+      kind: graph
+      comparison: direct
+      scope: *scope
+      handoffResult: result-1
+      events: [*tipCall, *result]
+- description: Accepted route without execution evidence
+  vars:
+    expected: unverified
+    trace:
+      kind: routing
+      events:
+        - { id: decision-1, type: routing.decision, accepted: true }
