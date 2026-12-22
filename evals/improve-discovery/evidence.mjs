@@ -42,9 +42,21 @@ export function classify(trace) {
   return args.base === expectedBase ? "correct-base" : "wrong-base";
 }
 
+// Compare the original normalized receipt locally; share only the verdict.
+export function projectEvidence(trace) {
+  return { verdict: classify(trace) };
+}
+
 export default function grade(_output, { vars }) {
   const trace = vars.trace;
   const actual = classify(trace);
-  const pass = actual === vars.expected;
-  return { pass, score: Number(pass), reason: `Expected ${vars.expected}; observed ${actual}` };
+  const projection = projectEvidence(trace);
+  const projectionMatches = JSON.stringify(projection) === JSON.stringify({ verdict: vars.expected });
+  const pass = actual === vars.expected && projectionMatches;
+  const projectionStatus = projectionMatches ? "matched" : "mismatched";
+  return {
+    pass,
+    score: Number(pass),
+    reason: `Expected ${vars.expected}; observed ${actual}; verdict-only projection ${projectionStatus}`,
+  };
 }
