@@ -29,13 +29,16 @@ resolve the ambiguity.
 ## Selected evidence boundary
 
 For these synthetic normalized records, compare exact tool arguments and result
-linkage locally before projecting a verdict. The outward JSON contains only
+linkage locally before projecting a verdict. Serializing the local
+`projectEvidence(trace)` result produces only
 `{"verdict":"wrong-base"}` (or another classifier result); paths, revisions,
 event IDs and free text are not retained. Shared nonempty redaction tokens can
 manufacture equality, including between different checkout roots or result HEADs.
 Missing or ambiguous evidence stays unverified. This projection is not a native
 OpenCode export reader, a recurrence count, or proof a real export contains the
-required fields.
+required fields. The assertion grades the local projection, not Echo's output:
+Echo returns the expected fixture label. This does not verify provider output,
+transport, or logs.
 
 ## Run offline
 
@@ -51,5 +54,5 @@ PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_CONFIG_DIR=.p
 
 Passing means the classifier recognized the expected result, not that the
 recorded behavior was correct. Echo replays fixed inputs without a model or paid
-calls. There is no live-agent baseline. Next slices: evaluate explicitly selected export inputs locally, then decide
-whether to pilot on opt-in input.
+calls. There is no live-agent baseline. Next slices: evaluate explicitly
+selected export inputs locally, then decide whether to pilot on opt-in input.
