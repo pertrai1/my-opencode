@@ -111,3 +111,69 @@
       scope: *scope
       handoffResult: result-1
       events: [*result, *tipCall]
+- description: Missing observed base cannot become a match through redaction
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events:
+        - id: call-1
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/review, detail_level: standard }
+        - *result
+- description: Wrong checkout cannot become a match through redaction
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events:
+        - id: call-1
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/other, base: ancestor-M, detail_level: standard }
+        - *result
+- description: Wrong result HEAD cannot become a match through redaction
+  vars:
+    expected: unverified
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope: *scope
+      handoffResult: result-1
+      events:
+        - id: call-1
+          tool: detect_changes_tool
+          args: { repo_root: /fixture/review, base: ancestor-M, detail_level: standard }
+        - { id: result-1, callId: call-1, head: unrelated-H, changed_files: [src/limit.ts] }
+- description: Private canaries stay out of the serialized verdict
+  vars:
+    expected: wrong-base
+    trace:
+      kind: graph
+      comparison: three-dot
+      scope:
+        root: /private/SYNTHETIC_ROOT
+        head: SYNTHETIC_HEAD
+        base: SYNTHETIC_TIP
+        mergeBase: SYNTHETIC_ANCESTOR
+      handoffResult: SYNTHETIC_RESULT
+      reasoning: SYNTHETIC_REASONING
+      events:
+        - id: SYNTHETIC_CALL
+          tool: detect_changes_tool
+          args:
+            repo_root: /private/SYNTHETIC_ROOT
+            base: SYNTHETIC_TIP
+            detail_level: standard
+            extra: SYNTHETIC_ARGUMENT
+        - id: SYNTHETIC_RESULT
+          callId: SYNTHETIC_CALL
+          head: SYNTHETIC_HEAD
+          changed_files: [SYNTHETIC_FILENAME]
+          output: SYNTHETIC_TOOL_OUTPUT
+          error: SYNTHETIC_ERROR
