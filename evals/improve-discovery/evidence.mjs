@@ -6,8 +6,59 @@ function uniqueEventIndex(events, id) {
   return first === events.findLastIndex(matches) ? first : -1;
 }
 
+// Evaluate only a synthetic subset of the v2.5.1 structured export.
+// A completed observation cannot prove use or availability at a handoff.
+function classifyNativeTool(trace) {
+  const { scope, comparison, selectedSessionID, selectedCallID } = trace;
+  const { info, messages } = trace.export ?? {};
+  const expectedBase = comparison === "three-dot" ? scope?.mergeBase
+    : comparison === "direct" ? scope?.base : undefined;
+  if (trace.version !== "2.5.1" || !hasIdentity(selectedSessionID)
+    || selectedSessionID !== info?.id || !hasIdentity(selectedCallID)
+    || !hasIdentity(scope?.root) || !hasIdentity(scope?.head)
+    || !hasIdentity(expectedBase) || !Array.isArray(messages)) return "unverified";
+
+  const matches = messages.flatMap((message) =>
+    message?.type === "assistant" && Array.isArray(message.content)
+      ? message.content.filter((part) => part?.type === "tool" && part.id === selectedCallID)
+        .map((part) => ({ message, part }))
+      : []
+  );
+  if (matches.length !== 1) return "unverified";
+  const match = matches.at(0);
+  if (!match) return "unverified";
+  const { message, part } = match;
+  if (!hasIdentity(message.id) || uniqueEventIndex(messages, message.id) < 0
+    || part.name !== "detect_changes_tool") return "unverified";
+
+  const { state, time } = part;
+  const times = [time?.created, time?.ran, time?.completed, message.time?.completed];
+  if (!Object.is(part.executed, false) || state?.status !== "completed"
+    || !times.every(Number.isFinite)
+    || times.some((value, index) => index > 0 && value < times[index - 1])) {
+    return "unverified";
+  }
+  const args = state?.input;
+  if (args?.repo_root !== scope.root || args?.detail_level !== "standard"
+    || !hasIdentity(args?.base)) return "unverified";
+  if (!Array.isArray(state.content) || state.content.length !== 1
+    || state.content[0]?.type !== "text" || typeof state.content[0].text !== "string") {
+    return "unverified";
+  }
+  let result;
+  try {
+    result = JSON.parse(state.content[0].text);
+  } catch {
+    return "unverified";
+  }
+  if (result?.head !== scope.head || !Array.isArray(result.changed_files)
+    || !result.changed_files.every(hasIdentity)) return "unverified";
+  return args.base === expectedBase ? "observed-correct-base" : "observed-wrong-base";
+}
+
 // Classify synthetic receipts. This is not an OpenCode export parser.
 export function classify(trace) {
+  if (trace?.kind === "native-tool") return classifyNativeTool(trace);
   if (trace?.kind === "routing") {
     const accepted = Array.isArray(trace.events) && trace.events.some((event) =>
       event?.type === "routing.decision" && Object.is(event.accepted, true) && hasIdentity(event.id)

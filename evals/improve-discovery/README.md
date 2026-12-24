@@ -40,6 +40,28 @@ required fields. The assertion grades the local projection, not Echo's output:
 Echo returns the expected fixture label. This does not verify provider output,
 transport, or logs.
 
+## Structured tool-state discovery
+
+The additional synthetic fixtures use selected fields of the OpenCode
+[v2.5.1 message schema](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/schema/src/session-message.ts)
+and [reducer](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/session/message-updater.ts).
+The fixture version, selected session/call IDs, comparison and checkout scope
+are external test inputs, not native export fields. For a selected tool part,
+require unique identities, explicit local execution (`executed: false`),
+completed state, ordered dispatch/completion times, exact arguments and one
+matching structured text result. The flag describes provider-owned execution,
+not whether the local call ran. Unknown versions and missing evidence are
+unverified. The error case retains the same input and result text; completion
+status, not displayed text, distinguishes it from the successful control.
+
+`observed-correct-base` and `observed-wrong-base` refer only to a synthetic
+completed observation. Handoff availability and use remain unverified; a
+settled message does not timestamp each text part. No handoff receipt is
+synthesized. The [transfer implementation](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/session/transfer.ts)
+can omit unsettled assistant messages; sanitized and Markdown-only exports
+need not preserve sufficient evidence. No native export was obtained or parsed,
+and the selected fields do not establish real export completeness.
+
 ## Run offline
 
 From the repository root with its pinned dependencies installed:
