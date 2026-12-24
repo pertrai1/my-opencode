@@ -177,3 +177,430 @@
           changed_files: [SYNTHETIC_FILENAME]
           output: SYNTHETIC_TOOL_OUTPUT
           error: SYNTHETIC_ERROR
+
+- description: Native local completed tool with executed false
+  vars:
+    expected: observed-correct-base
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native matched control changes only the base
+  vars:
+    expected: observed-wrong-base
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: tip-B
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native error with retained input and matching result text
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: error
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+                  error:
+                    message: Synthetic failed call
+- description: Native missing dispatch time
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native provider-executed tool is not local evidence
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: true
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native sanitized input cannot confirm exact base
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    redacted: tool-input
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native result HEAD does not agree with selected checkout
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"other-H","changed_files":["src/limit.ts"]}'
+- description: Native duplicate call identity is ambiguous
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native export does not match selected session ID
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.5.1
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_other
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+- description: Native unrecognized fixture version
+  vars:
+    expected: unverified
+    trace:
+      kind: native-tool
+      version: 2.6.7
+      selectedSessionID: ses_fixture
+      selectedCallID: call-native
+      comparison: three-dot
+      scope:
+        root: /fixture/review
+        head: topic-H
+        base: tip-B
+        mergeBase: ancestor-M
+      export:
+        info:
+          id: ses_fixture
+        messages:
+          - id: msg_fixture
+            type: assistant
+            time:
+              created: 90
+              completed: 130
+            content:
+              - type: tool
+                id: call-native
+                name: detect_changes_tool
+                executed: false
+                time:
+                  created: 100
+                  ran: 110
+                  completed: 120
+                state:
+                  status: completed
+                  input:
+                    repo_root: /fixture/review
+                    base: ancestor-M
+                    detail_level: standard
+                  content:
+                    - type: text
+                      text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
