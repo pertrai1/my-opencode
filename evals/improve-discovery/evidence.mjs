@@ -9,6 +9,11 @@ function uniqueEventIndex(events, id) {
 // Evaluate only a synthetic subset of the v2.5.1 structured export.
 // A completed observation cannot prove use or availability at a handoff.
 function classifyNativeTool(trace) {
+  const directGraph = trace.kind === "direct-crg-tool";
+  const toolName = directGraph
+    ? "code-review-graph-explore_detect_changes_tool"
+    : "detect_changes_tool";
+  if (directGraph && trace.graphVersion !== "2.4.0.1") return "unverified";
   const { scope, comparison, selectedSessionID, selectedCallID } = trace;
   const { info, messages } = trace.export ?? {};
   const expectedBase = comparison === "three-dot" ? scope?.mergeBase
@@ -29,7 +34,7 @@ function classifyNativeTool(trace) {
   if (!match) return "unverified";
   const { message, part } = match;
   if (!hasIdentity(message.id) || uniqueEventIndex(messages, message.id) < 0
-    || part.name !== "detect_changes_tool") return "unverified";
+    || part.name !== toolName) return "unverified";
 
   const { state, time } = part;
   const times = [time?.created, time?.ran, time?.completed, message.time?.completed];
@@ -40,7 +45,8 @@ function classifyNativeTool(trace) {
   }
   const args = state?.input;
   if (args?.repo_root !== scope.root || args?.detail_level !== "standard"
-    || !hasIdentity(args?.base)) return "unverified";
+    || !hasIdentity(args?.base)
+    || (directGraph && args.changed_files != null)) return "unverified";
   if (!Array.isArray(state.content) || state.content.length !== 1
     || state.content[0]?.type !== "text" || typeof state.content[0].text !== "string") {
     return "unverified";
@@ -51,14 +57,27 @@ function classifyNativeTool(trace) {
   } catch {
     return "unverified";
   }
-  if (result?.head !== scope.head || !Array.isArray(result.changed_files)
+  if (!Array.isArray(result?.changed_files)
     || !result.changed_files.every(hasIdentity)) return "unverified";
+
+  if (directGraph) {
+    // This slice models only the standard changed-file response, not its
+    // no-change/minimal variants. Commit provenance does not attest to dirtiness.
+    const provenance = result._graph;
+    if (result.status !== "ok" || result.changed_files.length === 0
+      || provenance?.head_sha !== scope.head || provenance.built_at_sha !== scope.head
+      || !Object.is(provenance.head_matches_build, true)) return "unverified";
+  } else if (result.head !== scope.head) {
+    return "unverified";
+  }
   return args.base === expectedBase ? "observed-correct-base" : "observed-wrong-base";
 }
 
 // Classify synthetic receipts. This is not an OpenCode export parser.
 export function classify(trace) {
-  if (trace?.kind === "native-tool") return classifyNativeTool(trace);
+  if (trace?.kind === "native-tool" || trace?.kind === "direct-crg-tool") {
+    return classifyNativeTool(trace);
+  }
   if (trace?.kind === "routing") {
     const accepted = Array.isArray(trace.events) && trace.events.some((event) =>
       event?.type === "routing.decision" && Object.is(event.accepted, true) && hasIdentity(event.id)

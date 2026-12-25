@@ -604,3 +604,193 @@
                   content:
                     - type: text
                       text: '{"head":"topic-H","changed_files":["src/limit.ts"]}'
+# OpenCode 2.5.1 / Code Review Graph 2.4.0.1 direct route (synthetic).
+- description: "CRG direct: exact direct route and fresh standard result"
+  vars:
+    expected: observed-correct-base
+    trace: &crgTrace
+      kind: "direct-crg-tool"
+      version: "2.5.1"
+      graphVersion: "2.4.0.1"
+      comparison: "three-dot"
+      scope: {"root":"/fixture/review","head":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","base":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","mergeBase":"cccccccccccccccccccccccccccccccccccccccc"}
+      selectedSessionID: "fixture-crg-session"
+      selectedCallID: "crg-call"
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - &crgMessage
+            type: assistant
+            id: crg-message
+            time: { completed: 4 }
+            content:
+              - &crgPart
+                type: tool
+                id: crg-call
+                name: code-review-graph-explore_detect_changes_tool
+                executed: false
+                time: { created: 1, ran: 2, completed: 3 }
+                state: &crgState
+                  status: completed
+                  input: {"repo_root":"/fixture/review","base":"cccccccccccccccccccccccccccccccccccccccc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/limit.ts"],"changed_file_count":1,"truncated":false,"_graph":{"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","built_at_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","head_matches_build":true}}
+- description: "CRG direct: matched wrong base preserves returned paths"
+  vars:
+    expected: observed-wrong-base
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/review","base":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","detail_level":"standard"}
+- description: "CRG direct: different configured graph server with same suffix"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                name: code-review-graph_detect_changes_tool
+- description: "CRG direct: execute wrapper without a selected direct receipt"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                name: execute
+- description: "CRG direct: completed tool carries application error"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"error","changed_files":["src/limit.ts"],"changed_file_count":1,"truncated":false,"_graph":{"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","built_at_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","head_matches_build":true},"error":"fixture graph unavailable"}
+- description: "CRG direct: missing provenance even with the legacy top-level head"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/limit.ts"],"changed_file_count":1,"truncated":false,"head":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+- description: "CRG direct: stale graph build even with expected live HEAD"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/limit.ts"],"changed_file_count":1,"truncated":false,"_graph":{"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","built_at_sha":"dddddddddddddddddddddddddddddddddddddddd","head_matches_build":false}}
+- description: "CRG direct: fresh graph for a different live HEAD"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/limit.ts"],"changed_file_count":1,"truncated":false,"_graph":{"head_sha":"dddddddddddddddddddddddddddddddddddddddd","built_at_sha":"dddddddddddddddddddddddddddddddddddddddd","head_matches_build":true}}
+- description: "CRG direct: no-change success has no changed_files"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","_graph":{"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","built_at_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","head_matches_build":true},"summary":"No changed files detected."}
+- description: "CRG direct: explicit changed files does not establish the Git diff"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/review","base":"cccccccccccccccccccccccccccccccccccccccc","detail_level":"standard","changed_files":["src/limit.ts"]}
+- description: "CRG direct: completed receipt for a different repo root"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/other","base":"cccccccccccccccccccccccccccccccccccccccc","detail_level":"standard"}
+- description: "CRG direct: unsupported graph schema version"
+  vars:
+    expected: unverified
+    trace:
+      <<: *crgTrace
+      graphVersion: "other"
