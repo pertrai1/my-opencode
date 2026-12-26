@@ -334,6 +334,7 @@ To evaluate the existing selection policy, run `node scripts/baseline-reviewer-r
 
 ## Security
 
+- [Docker Sandboxes](docs/docker-sandboxes.md) — run OpenCode in an isolated microVM with `scripts/opencode-sbx.mjs`. The guide covers setup, usage, and the security model.
 - `plugins/safety.ts` — redacts common secrets in returned text and retained artifacts, truncates oversized text blocks independently while preserving file blocks and result metadata, aborts repetitive tool loops, and enforces extra read-only guardrails for the `explore` agent. Restart OpenCode after updating the plugin.
 - **MCP pins** — servers launched by `npx` pin exact versions, and the SonarQube image is pinned by digest; `tests/opencode-mcp.test.mjs` enforces this. Local servers inherit OpenCode's environment, so review a release before changing its pin.
 - `plugins/sonarqube-mcp.ts` — enables `sonarqube` only where `sonar-project.properties` sets `sonar.host.url`, and maps that host's locally resolved address into the container with `--add-host`.
