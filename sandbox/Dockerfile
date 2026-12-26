@@ -42,16 +42,17 @@ RUN npm install --global --no-audit --no-fund \
 RUN set -eu; \
     case "$(dpkg --print-architecture)" in \
       amd64) asset=rtk-x86_64-unknown-linux-musl; \
-             sha256=bc2b8902b0d9c796c82ef45f16ae2307e17757afeca5ee156235a3dc7bda5f89 ;; \
+             sha256=9454ad1b9489daa57ab0a9f4ebe2faaf4dc82b8a0f26c9e5135151abd7c9378d ;; \
       arm64) asset=rtk-aarch64-unknown-linux-gnu; \
-             sha256=d1cc49dfa2cd443fc32625444b59fe616b6c80478cca210985118347174dd758 ;; \
+             sha256=a5c00c3ab0129884bcb757d348afc1a650efa0f4f0769da97c341f28f89719ed ;; \
       *) echo "Unsupported architecture" >&2; exit 1 ;; \
     esac; \
     curl -fsSL -o /tmp/rtk.tar.gz \
-      "https://github.com/rtk-ai/rtk/releases/download/v0.50.0/${asset}.tar.gz"; \
+      "https://github.com/rtk-ai/rtk/releases/download/v1.1.0/${asset}.tar.gz"; \
     echo "${sha256}  /tmp/rtk.tar.gz" | sha256sum --check -; \
     tar -xzf /tmp/rtk.tar.gz -C /home/agent/.local/bin rtk; \
     rm /tmp/rtk.tar.gz
 
 RUN opencode --version && node --version && npx --version \
-    && chromium --version && code-review-graph --version && rtk --version
+    && chromium --version && code-review-graph --version && rtk --version \
+    && rtk hook opencode --help

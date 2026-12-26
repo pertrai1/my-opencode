@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
-  existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync,
+  existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -22,9 +23,19 @@ echo "sbx $*" >> "$STUB_DIR/log"
 touch "$STUB_DIR/names"
 case "$1" in
   ls) cat "$STUB_DIR/names" ;;
-  create) [ -z "$STUB_CREATE_FAILS" ] || exit 7; echo "$3" >> "$STUB_DIR/names" ;;
+  create) [ -z "$STUB_CREATE_FAILS" ] || exit 7; echo "$3" >> "$STUB_DIR/names"; echo "$4" > "$STUB_DIR/mode-$3" ;;
   rm) [ -n "$STUB_CONFIRMS" ] || exit 1; : > "$STUB_DIR/names" ;;
-  exec) if [ "$2" = -i ]; then mkdir -p "$STUB_DIR/config" && tar -C "$STUB_DIR/config" -xf -; fi ;;
+  exec)
+    if [ "$2" = -i ]; then
+      cat > "$STUB_DIR/config.tar"
+      tar -tf "$STUB_DIR/config.tar" > "$STUB_DIR/archive-list"
+      if [ "$(cat "$STUB_DIR/mode-$3")" = "--skills=readonly" ] && grep -q '^./skills/' "$STUB_DIR/archive-list"; then
+        echo "shared skills mount is read-only" >&2
+        exit 1
+      fi
+      mkdir -p "$STUB_DIR/config" && tar -C "$STUB_DIR/config" -xf "$STUB_DIR/config.tar"
+    fi ;;
+  run) [ -z "$STUB_RUN_SIGNAL" ] || kill -TERM "$$"; [ -z "$STUB_RUN_STATUS" ] || exit "$STUB_RUN_STATUS"; exit 0 ;;
 esac
 `;
 const engineStub = `#!/bin/sh
@@ -120,14 +131,14 @@ test("refuses to share folders that hold credentials or host configuration", t =
   const { root, home, launch, calls } = sandbox(t);
   const link = path.join(root, "home-link");
   symlinkSync(home, link);
-  for (const name of [".ssh", ".config/tool"]) mkdirSync(path.join(home, name), { recursive: true });
+  for (const name of [".ssh", ".config/tool", "work/.ssh", "work/.config/tool"]) mkdirSync(path.join(home, name), { recursive: true });
   const refused = (directory, reason, ...args) => {
     const result = launch([directory, ...args]);
     assert.equal(result.status, 1, directory);
     assert.match(result.stderr, reason);
   };
   for (const directory of ["/", root, home, link]) refused(directory, /contains your home directory/, "--direct");
-  for (const name of [".ssh", ".config/tool"]) refused(path.join(home, name), /hidden folders/, "--direct");
+  for (const name of [".ssh", ".config/tool", "work/.ssh", "work/.config/tool"]) refused(path.join(home, name), /hidden folders/, "--direct");
   for (const directory of [repository, path.join(repository, "scripts")]) refused(directory, /Refusing to (mount|share)/, "--direct");
 
   const plain = path.join(home, "plain");
@@ -176,7 +187,10 @@ test("adapts the real configuration without touching its permissions", t => {
   const staged = readConfig(config);
   assert.equal(staged.mcp.servers.codescene.environment.CS_ACCESS_TOKEN, "{env:CS_ACCESS_TOKEN}");
   assert.deepEqual(staged.mcp.servers["chrome-devtools"].command.slice(-3), ["--headless", "--executablePath", "/usr/bin/chromium"]);
+  assert.equal(readlinkSync(path.join(config, "skills/codescene-mcp/references/setup.md")), "../../../docs/codescene-setup.md");
   assert.ok(existsSync(path.join(config, "skills/codescene-mcp/references/setup.md")));
+  assert.equal(readFileSync(path.join(config, ".agents/docs/verification/README.md"), "utf8"),
+    readFileSync(path.join(repository, ".agents/docs/verification/README.md"), "utf8"));
   delete original.mcp;
   delete staged.mcp;
   assert.deepEqual(staged, original);
@@ -223,4 +237,129 @@ test("the template pins its base images and the MCP versions from opencode.jsonc
   for (const name of ["codescene", "chrome-devtools", "llm-core"]) {
     assert.ok(dockerfile.includes(` ${servers[name].command[2]} `), `${name} version differs from sandbox/Dockerfile`);
   }
+});
+
+function fixtureConfig(root) {
+  const configRepo = repo(path.join(root, "config-repo"));
+  mkdirSync(path.join(configRepo, "plugins"));
+  mkdirSync(path.join(configRepo, "skills"));
+  mkdirSync(path.join(configRepo, "docs"));
+  writeFileSync(path.join(configRepo, "opencode.jsonc"), '{"mcp":{"servers":{"local":{"type":"local"}}}}');
+  writeFileSync(path.join(configRepo, "plugins/example.ts"), "tracked");
+  writeFileSync(path.join(configRepo, "docs/codescene-setup.md"), "tracked guide");
+  git(configRepo, "add", ".");
+  return configRepo;
+}
+
+test("rejects a tracked file reached through an outside parent symlink", t => {
+  const { root, home, temp, launch, calls } = sandbox(t);
+  const configRepo = fixtureConfig(root);
+  const outside = path.join(root, "outside");
+  mkdirSync(outside);
+  writeFileSync(path.join(outside, "example.ts"), "outside canary");
+  rmSync(path.join(configRepo, "plugins"), { recursive: true });
+  symlinkSync(outside, path.join(configRepo, "plugins"), "dir");
+
+  const result = launch([repo(path.join(home, "api")), "--config-repo", configRepo]);
+  assert.notEqual(result.status, 0, "must reject before sending outside bytes");
+  assert.match(result.stderr, /Refusing to stage plugins\/example.ts/);
+  assert.deepEqual(calls(), []);
+  assert.deepEqual(readdirSync(temp), []);
+});
+
+test("dry-run cannot rewrite a symlinked host config", t => {
+  const { root, home, launch, calls } = sandbox(t);
+  const configRepo = fixtureConfig(root);
+  const hostConfig = path.join(root, "host-config.jsonc");
+  const configPath = path.join(configRepo, "opencode.jsonc");
+  const original = readFileSync(configPath, "utf8");
+  writeFileSync(hostConfig, original);
+  rmSync(configPath);
+  symlinkSync(hostConfig, configPath);
+  git(configRepo, "add", "opencode.jsonc");
+
+  const result = launch([repo(path.join(home, "api")), "--config-repo", configRepo,
+    "--disable-local-mcps", "--dry-run"]);
+  assert.notEqual(result.status, 0);
+  assert.equal(readFileSync(hostConfig, "utf8"), original);
+  assert.match(result.stderr, /Refusing to stage opencode.jsonc/);
+  assert.deepEqual(calls(), []);
+});
+
+for (const [description, link] of [
+  ["outside relative", "../../outside.txt"],
+  ["untracked relative", "untracked.md"],
+]) {
+  test("rejects a tracked skill link with an " + description + " target", t => {
+    const { root, home, launch, calls } = sandbox(t);
+    const configRepo = fixtureConfig(root);
+    writeFileSync(path.join(root, "outside.txt"), "outside canary");
+    writeFileSync(path.join(configRepo, "skills/untracked.md"), "untracked canary");
+    symlinkSync(link, path.join(configRepo, "skills/setup.md"));
+    git(configRepo, "add", "skills/setup.md");
+
+    const result = launch([repo(path.join(home, "api")), "--config-repo", configRepo]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Refusing to stage skills\/setup.md/);
+    assert.deepEqual(calls(), []);
+  });
+}
+
+test("shared skills are neither cleared nor archived, and mode changes select distinct sandboxes", t => {
+  const { root, home, launch, calls } = sandbox(t);
+  const project = repo(path.join(home, "api"));
+  const archiveList = () => readFileSync(path.join(root, "archive-list"), "utf8");
+  const createdName = log => log.find(line => line.startsWith("sbx create")).match(/--name (\S+)/)[1];
+
+  let result = launch([project, "--share-skills"]);
+  assert.equal(result.status, 0, result.stderr);
+  let log = calls();
+  const shared = createdName(log);
+  assert.ok(log.some(line => line.includes("--skills=readonly")));
+  assert.ok(log.some(line => line.includes("! -name skills")));
+  assert.doesNotMatch(archiveList(), /^\.\/skills(?:\/|$)/m);
+  assert.ok(!log.some(line => line.includes("install-required-skills.mjs")));
+
+  result = launch([project]);
+  assert.equal(result.status, 0, result.stderr);
+  log = calls();
+  const isolated = createdName(log);
+  assert.notEqual(isolated, shared);
+  assert.ok(log.some(line => line.includes("--skills=off")));
+  assert.match(archiveList(), /^\.\/skills\//m);
+  assert.ok(log.some(line => line.includes("install-required-skills.mjs")));
+
+  for (const [options, name] of [[["--share-skills"], shared], [[], isolated]]) {
+    assert.equal(launch([project, ...options]).status, 0);
+    const reuseLog = calls();
+    assert.ok(!reuseLog.some(line => line.startsWith("sbx create")));
+    assert.equal(reuseLog.at(-1), "sbx run " + noAllowAll + " --name " + name);
+  }
+});
+
+test("legacy sandbox names with unknown skills mode are preserved", t => {
+  const { root, home, launch, calls } = sandbox(t);
+  const project = repo(path.join(home, "api"));
+  const legacy = "opencode-api-" + createHash("sha256").update(project).digest("hex").slice(0, 10);
+  writeFileSync(path.join(root, "names"), legacy + "\n");
+  const result = launch([project]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /existing sandbox.*unknown skills mode/i);
+  assert.match(result.stderr, /--name/);
+  assert.deepEqual(calls().map(line => line.split(" ")[1]), ["ls"]);
+});
+
+test("a signalled sbx run fails without changing normal exit codes", t => {
+  const { home, launch } = sandbox(t);
+  const project = repo(path.join(home, "api"));
+  assert.equal(launch([project]).status, 0);
+  assert.equal(launch([project], { STUB_RUN_STATUS: "7" }).status, 7);
+  assert.notEqual(launch([project], { STUB_RUN_SIGNAL: "1" }).status, 0);
+});
+
+test("the template pins the RTK release that provides the required OpenCode hook", () => {
+  assert.match(dockerfile, /releases\/download\/v1\.1\.0\//);
+  assert.ok(dockerfile.includes("9454ad1b9489daa57ab0a9f4ebe2faaf4dc82b8a0f26c9e5135151abd7c9378d"));
+  assert.ok(dockerfile.includes("a5c00c3ab0129884bcb757d348afc1a650efa0f4f0769da97c341f28f89719ed"));
+  assert.match(dockerfile, /RUN [\s\S]*rtk hook opencode --help/);
 });

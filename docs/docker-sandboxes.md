@@ -65,7 +65,11 @@ opencode-sbx --cpus 4 --memory 8g
 opencode-sbx --dry-run
 ```
 
-Later launches reuse the project's sandbox and copy the configuration again. `--build-template`, `--template`, `--share-skills`, `--cpus`, and `--memory` affect only new sandboxes. To apply them to an existing one, add `--recreate`, which removes the sandbox after `sbx` asks you to confirm.
+Later launches reuse the project's sandbox for the same label, mount mode, and skills mode, and copy the configuration again. `--build-template`, `--template`, `--cpus`, and `--memory` affect only new sandboxes. To apply them to an existing one, add `--recreate`, which removes the selected sandbox after `sbx` asks you to confirm.
+
+By default the launcher copies this repository's skills into the sandbox. With `--share-skills`, it instead selects a separate sandbox with the read-only [shared skills store](https://docs.docker.com/sandboxes-cli/workflows/agent-skills/). It does not clear or copy repository skills or install their required links in that mode. Add the skills you need to the shared store before launching. Use the same flag when resuming that sandbox; changing the flag selects a different sandbox without deleting either one.
+
+If you tried an earlier launcher that did not include skills mode in its sandbox name, the new launcher refuses to reuse that sandbox because its mode is unknown. [Recover its work](#get-the-agents-work-back) before explicitly removing it, or choose a new `--name LABEL` to preserve the old sandbox and start another.
 
 ## Get the agent's work back
 
@@ -127,8 +131,8 @@ When you change an MCP package version in `opencode.jsonc`, change it in the Doc
 
 - **Boundary:** the microVM isolates the agent. The permission rules in `opencode.jsonc` also apply, because the launcher clears the allow-everything override in Docker's OpenCode image. Treat them as guard rails: the agent has `sudo` in the sandbox and could change them.
 - **Visible to the agent:** the whole project repository, including ignored files such as `.env` and any credentials in `.git/config`. This is true for clones too, because the original is mounted read-only. Keep secrets outside the project.
-- **Copied into the sandbox:** Git-tracked files among the paths in `ALLOW_ITEMS` in `scripts/opencode-sbx.mjs`. The launcher never copies ignored or untracked files, and warns about untracked ones.
+- **Copied into the sandbox:** Git-tracked files among the paths in `ALLOW_ITEMS` in `scripts/opencode-sbx.mjs`, including the canonical `/verify` guidance. The launcher skips untracked files, rejects symlinked parent directories and a symlinked `opencode.jsonc`, and preserves only relative symlinks to separately staged regular files. Keep credentials out of tracked files.
 - **Not shared:** the rest of your host, including `~/.ssh`, `~/.secrets`, and `~/.config/opencode`. Shared skills are also off unless you pass `--share-skills`, which makes them read-only.
 - **Refused projects:** your home directory, any folder that contains it, and anything under a hidden folder in it, such as `~/.config`. `--direct` also refuses this repository, because its plugins and scripts run on your host. To work on it in a sandbox, use a checkout in a regular folder.
-- **Separate sandboxes:** each project path gets its own sandbox, and so does `--direct`.
+- **Separate sandboxes:** each project path, label, mount mode, and skills mode gets its own sandbox.
 - **Changed in the copy only:** the CodeScene token comes from `CS_ACCESS_TOKEN` instead of `~/.secrets/codescene-token`, and `chrome-devtools` uses the template's headless Chromium.

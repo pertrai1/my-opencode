@@ -29,6 +29,7 @@ const ALLOW_ITEMS = [
   "commands",
   "docs/agents",
   "docs/codescene-setup.md",
+  ".agents/docs/verification/README.md",
   "plugins",
   "scripts",
   "lib",
@@ -49,7 +50,7 @@ Options:
   --cpus N                 CPU limit for a new sandbox (default: all host CPUs)
   --memory SIZE            Memory limit for a new sandbox, such as 8g (default: half of host memory)
   --disable-local-mcps     Disable local stdio MCPs (recommended on stock base image)
-  --share-skills           Opt in to --skills=readonly (default: --skills=off)
+  --share-skills           Use a separate sandbox with read-only shared skills (default: repository skills)
   --recreate               Remove the existing sandbox first (sbx asks to confirm)
   --dry-run                Stage & sanitize config, print actions, do not run sbx
   -h, --help               Show this help
@@ -118,7 +119,9 @@ function assertSafeToShare(sharedDir, { direct, hostConfigDirs }) {
   }
   if (
     isWithin(sharedDir, home) &&
-    path.relative(home, sharedDir).startsWith(".")
+    path.relative(home, sharedDir)
+      .split(path.sep)
+      .some((part) => part.startsWith("."))
   ) {
     throw new Error(
       `Refusing to share ${sharedDir}: hidden folders in your home directory hold credentials and host configuration. Use a checkout in a regular folder instead.`,
@@ -135,16 +138,44 @@ function assertSafeToShare(sharedDir, { direct, hostConfigDirs }) {
 }
 
 // Only Git-tracked files are staged, so ignored or stray secrets stay behind.
-function stageConfig(configRepo, stagingDir) {
+function stageConfig(configRepo, stagingDir, shareSkills) {
+  const allowItems = shareSkills
+    ? ALLOW_ITEMS.filter((item) => item !== "skills")
+    : ALLOW_ITEMS;
   const listFiles = (...flags) =>
-    git(configRepo, ["ls-files", "-z", ...flags, "--", ...ALLOW_ITEMS])
+    git(configRepo, ["ls-files", "-z", ...flags, "--", ...allowItems])
       .split("\0")
       .filter(Boolean);
 
-  for (const file of new Set(listFiles())) {
-    const src = path.join(configRepo, file);
-    // Tracked files deleted from the working tree have nothing to copy
-    if (!fs.lstatSync(src, { throwIfNoEntry: false })) continue;
+  const root = fs.realpathSync.native(configRepo);
+  const tracked = new Set(listFiles());
+  for (const file of tracked) {
+    const src = path.join(root, file);
+    // Tracked files deleted from the working tree have nothing to copy.
+    const stat = fs.lstatSync(src, { throwIfNoEntry: false });
+    if (!stat) continue;
+    if (fs.realpathSync.native(path.dirname(src)) !== path.dirname(src)) {
+      throw new Error(`Refusing to stage ${file}: symlinked parent directory.`);
+    }
+    if (stat.isSymbolicLink()) {
+      const link = fs.readlinkSync(src);
+      const target = path.resolve(path.dirname(src), link);
+      const relative = path.relative(root, target).split(path.sep).join("/");
+      // Only relative links to separately tracked, ordinary staged files are safe.
+      if (
+        file === "opencode.jsonc" ||
+        path.isAbsolute(link) ||
+        !isWithin(target, root) ||
+        !tracked.has(relative) ||
+        fs.realpathSync.native(target) !== target ||
+        fs.realpathSync.native(src) !== target ||
+        !fs.lstatSync(target).isFile()
+      ) {
+        throw new Error(`Refusing to stage ${file}: unsafe or unstaged symlink target.`);
+      }
+    } else if (!stat.isFile()) {
+      throw new Error(`Refusing to stage ${file}: expected a regular file.`);
+    }
     fs.cpSync(src, path.join(stagingDir, file), { verbatimSymlinks: true });
   }
 
@@ -221,16 +252,18 @@ function listStagedFiles(rootDir, maxDepth = 2) {
   return results;
 }
 
-// The path hash and mode keep projects with the same folder name, and clones and
-// direct mounts of one project, from reusing each other's sandbox.
-function buildSandboxName(label, projectDir, direct) {
+// Include the creation-time skills mode in the identity: a later invocation
+// must never use a different mode to clean or populate an existing sandbox.
+// Omit it only when detecting an old launcher name that cannot prove its mode.
+function buildSandboxName(label, projectDir, direct, skillsMode) {
   const slug = label
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .slice(0, 36)
     .replace(/^-+|-+$/g, "");
-  const hash = createHash("sha256").update(projectDir).digest("hex");
-  const parts = ["opencode", slug, hash.slice(0, 10), direct ? "direct" : ""];
+  const hash = createHash("sha256").update(projectDir);
+  if (skillsMode) hash.update("\0").update(skillsMode);
+  const parts = ["opencode", slug, hash.digest("hex").slice(0, 10), direct ? "direct" : ""];
   return parts.filter(Boolean).join("-");
 }
 
@@ -262,12 +295,12 @@ function runChecked(cmd, args, options = {}) {
   return result;
 }
 
-function sandboxExists(name) {
+function sandboxNames() {
   const result = runChecked("sbx", ["ls", "--quiet"], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
   });
-  return result.stdout.split(/\r?\n/).includes(name);
+  return new Set(result.stdout.split(/\r?\n/));
 }
 
 // `version` also contacts the Docker daemon, which may be stopped or refuse this user
@@ -410,12 +443,10 @@ function main() {
     values["config-repo"] ?? process.env.MY_OPENCODE_DIR ?? autoConfigRepo,
   );
   const { direct } = values;
-  const sandboxName = buildSandboxName(
-    values.name || process.env.SBX_NAME || path.basename(projectDir),
-    projectDir,
-    direct,
-  );
   const skillsMode = values["share-skills"] ? "readonly" : "off";
+  const label = values.name || process.env.SBX_NAME || path.basename(projectDir);
+  const sandboxName = buildSandboxName(label, projectDir, direct, skillsMode);
+  const legacyName = buildSandboxName(label, projectDir, direct);
   const disableLocalMcps = values["disable-local-mcps"];
   const buildTemplate = values["build-template"];
   const dryRun = values["dry-run"];
@@ -471,7 +502,7 @@ function main() {
 
   const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), "opencode-sbx-"));
   try {
-    stageConfig(configRepo, stagingDir);
+    stageConfig(configRepo, stagingDir, values["share-skills"]);
 
     adaptConfigForSandbox(stagingDir, disableLocalMcps);
 
@@ -498,7 +529,13 @@ function main() {
       return;
     }
 
-    let exists = sandboxExists(sandboxName);
+    const names = sandboxNames();
+    let exists = names.has(sandboxName);
+    if (!exists && names.has(legacyName)) {
+      throw new Error(
+        `Existing sandbox '${legacyName}' has an unknown skills mode. Preserve its work first and remove it explicitly, or use --name to start a separate sandbox.`,
+      );
+    }
     if (exists && values.recreate) {
       console.log(
         "Removing sandbox '%s'. Work that exists only inside it will be lost.",
@@ -510,7 +547,7 @@ function main() {
 
     if (exists) {
       console.log(
-        "Reusing sandbox '%s'. Template, skills, CPU and memory options need --recreate to change.",
+        "Reusing sandbox '%s'. Template, CPU and memory options need --recreate to change.",
         sandboxName,
       );
     } else {
@@ -547,18 +584,20 @@ function main() {
     );
     streamStagingToSandbox(stagingDir, sandboxName, values["share-skills"]);
 
-    spawnSync(
-      "sbx",
-      [
-        "exec",
-        sandboxName,
-        "--",
-        "sh",
-        "-c",
-        `if command -v node >/dev/null 2>&1; then node ${SANDBOX_CONFIG_DIR}/scripts/install-required-skills.mjs --home /home/agent || true; fi`,
-      ],
-      { stdio: "inherit" },
-    );
+    if (!values["share-skills"]) {
+      spawnSync(
+        "sbx",
+        [
+          "exec",
+          sandboxName,
+          "--",
+          "sh",
+          "-c",
+          `if command -v node >/dev/null 2>&1; then node ${SANDBOX_CONFIG_DIR}/scripts/install-required-skills.mjs --home /home/agent || true; fi`,
+        ],
+        { stdio: "inherit" },
+      );
+    }
   } finally {
     fs.rmSync(stagingDir, { recursive: true, force: true });
   }
@@ -578,7 +617,7 @@ function main() {
   if (runResult.error) {
     throw new Error(`Failed to launch sbx run: ${runResult.error.message}`);
   }
-  process.exit(runResult.status ?? 0);
+  process.exit(runResult.status ?? 1);
 }
 
 try {
