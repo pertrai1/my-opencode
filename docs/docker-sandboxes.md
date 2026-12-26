@@ -4,7 +4,7 @@
 
 ## Install
 
-You need `sbx` 0.39.0 or later, `git`, `tar`, and Node.js. To build the custom template, you also need Docker or Podman. The launcher uses Docker if you can reach its daemon, and Podman otherwise. Rootless Podman works without joining the `docker` group, which effectively grants root access.
+You need `sbx` [0.43.0 or later](https://github.com/docker/sbx-releases/releases/tag/v0.43.0) (the release that introduced the `--skills` modes used by the launcher), `git`, `tar`, and Node.js. To build the custom template, you also need Docker or Podman. The launcher uses Docker if you can reach its daemon, and Podman otherwise. Rootless Podman works without joining the `docker` group, which effectively grants root access.
 
 1. Install `sbx`:
 
