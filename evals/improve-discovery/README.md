@@ -62,6 +62,32 @@ can omit unsettled assistant messages; sanitized and Markdown-only exports
 need not preserve sufficient evidence. No native export was obtained or parsed,
 and the selected fields do not establish real export completeness.
 
+## Direct graph tool discovery
+
+A separate synthetic case set pins OpenCode 2.5.1 and Code Review Graph
+2.4.0.1 as fixture versions, not installed-version claims. OpenCode
+[prefixes direct MCP tools](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/tool/mcp.ts#L20-L26);
+the configured non-Code-Mode explore server exposes exactly
+`code-review-graph-explore_detect_changes_tool`. A matching suffix from another
+server and an `execute` wrapper do not prove that direct invocation.
+
+The [standard changed-file result](https://github.com/tirth8205/code-review-graph/blob/v2.4.0.1/code_review_graph/tools/review.py#L1312-L1330)
+carries an application status, not a top-level HEAD.
+[Optional graph provenance](https://github.com/tirth8205/code-review-graph/blob/v2.4.0.1/code_review_graph/tools/_common.py#L110-L137)
+supplies the live `head_sha`, `built_at_sha` and `head_matches_build`.
+These cases model a single JSON text block retained by
+[OpenCode](https://github.com/anomalyco/opencode/blob/v2.5.1/packages/core/src/tool/mcp.ts#L119-L151)
+from a [FastMCP dict result](https://github.com/PrefectHQ/fastmcp/blob/v3.4.10/fastmcp_slim/fastmcp/tools/base.py#L308-L370). The fixture does not claim that all server
+versions or export modes emit this shape. Local completion with an application
+error, missing or stale provenance, and the no-change response (which omits
+`changed_files`) stay unverified. An explicit file list bypasses Git change
+discovery and is unverified in this slice. Equal file lists do not establish the
+correct base: the matched pair changes only the submitted base argument.
+
+This checks a synthetic completed observation and the submitted argument, not
+the server's resolved comparison, working-tree freshness, export completeness,
+or handoff use. No native export, graph server, or model is used in the eval.
+
 ## Run offline
 
 From the repository root with its pinned dependencies installed:
