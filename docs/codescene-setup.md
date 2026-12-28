@@ -14,15 +14,37 @@ test -s ~/.secrets/codescene-token && echo present
 
 A missing file becomes an empty string: the server still connects, but analysis
 is unauthenticated. Use `verify_installation` rather than a connection check. To
-upgrade, change the version in `opencode.jsonc`, restart OpenCode, and run
-`verify_installation` again.
+upgrade, compare the pinned candidate with the current runtime before changing
+the registration. Keep the configured 1.5.12 pin until the following checks
+have been completed:
+
+- In an isolated, credential-free environment with outbound traffic blocked,
+  initialize the exact candidate and on the same connection call `tools/list`.
+  Compare the required standalone workflow tool names and input schemas with
+  the current version. Discovery without authentication does not prove license
+  entitlement.
+- With separately authorized standalone credentials, run `verify_installation`
+  and `code_health_score` against a small local fixture. Stop on authentication
+  or analysis failure.
+- Only after compatibility is verified, update both `opencode.jsonc` and the
+  sandbox Dockerfile's package pin, restart OpenCode, and recheck the same tools.
+  Restore the previous pin if verification fails.
+
+Upstream CodeHealth MCP 1.5.28 was reviewed on 2026-12-28. Source comparison
+with 1.5.12 confirms the local workflow's tool names and parameter fields
+are unchanged, but the advertised server name changes from
+`codescene-mcp-server` to `codehealth-mcp-server`. The existing local
+`codescene` registration alias remains unchanged. No credential-free
+runtime or licensed analysis was verified for 1.5.28; network isolation was
+unavailable in the review environment.
 
 ## Hosted Linux installation
 
-The rest of this guide installs the standalone CodeScene MCP server on **Linux x64
+The following historically validated example uses an independently pinned
+1.5.10 binary, not the default OpenCode package pin. The rest of this guide installs the standalone CodeScene MCP server on **Linux x64
 with glibc** for hosted environments that inject `CS_ACCESS_TOKEN` as an environment
 variable. It preserves `AGENTS.md`. Other platforms should use the
-[official installation guide](https://github.com/codescene-oss/codescene-mcp-server/blob/MCP-1.5.10/skills/installing-and-activating-codescene-mcp/SKILL.md).
+[official installation guide](https://github.com/codescene-oss/codehealth-mcp/blob/MCP-1.5.28/skills/installing-and-activating-codehealth-mcp/SKILL.md).
 
 ## Install pinned tools
 
