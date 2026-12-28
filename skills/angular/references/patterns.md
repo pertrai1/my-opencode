@@ -21,7 +21,7 @@ Match the existing project's architecture and version support before introducing
 
 ## Async resources
 
-- Check the installed API signature and stability before adopting `resource` or `httpResource`; they first appeared experimentally in 19.0 and 19.2 respectively. Do not infer stable support from examples on upstream `main`.
+- Check the installed API signature and stability before adopting `resource` or `httpResource`; they first appeared experimentally in 19.0 and 19.2 respectively, and both became stable in v22. Earlier versions require deliberate preview adoption. Do not infer stable support from examples on upstream `main`.
 - Use resources for reactive reads, not mutations. Parameter changes or destruction can cancel in-flight work; use explicit `HttpClient` mutation calls for POST/PUT/PATCH/DELETE with intentional duplicate-submission and error handling. Do not hide writes inside a resource loader.
 - In a `resource` loader, pass its `abortSignal` to cancellable operations such as `fetch`. `httpResource` uses `HttpClient` and its configured interceptors and cancels obsolete requests. An `undefined` parameter/request can represent an idle resource without issuing a request; verify the installed API shape.
 - Render idle, loading, success/empty, and error states explicitly. Reading `value()` in an error state can throw; guard reads with `hasValue()` and handle `error()` separately. Check `isLoading()`/`status()` for pending or reload UX rather than assuming an empty value means loading.
@@ -31,7 +31,10 @@ See [resource](https://angular.dev/guide/signals/resource) and [HTTP resources](
 
 ## Forms and rendering
 
-- Match the current form approach. Prefer typed non-nullable reactive forms for complex validation unless the project has adopted a supported alternative.
-- Do not mix reactive and template-driven patterns within a form.
+- Match the current form approach. Preserve an existing form implementation for unrelated changes: Reactive Forms and template-driven forms remain supported.
+- Signal Forms were experimental in v21 and became stable in v22. For v21, require explicit preview opt-in; do not use APIs unavailable on earlier versions. For a new signal-first application on v22 or later, prefer Signal Forms when the project's conventions support them. Otherwise use the existing approach or typed non-nullable Reactive Forms for complex validation.
+- With Signal Forms, use a writable signal as the model, `form()` and `FormField` from `@angular/forms/signals`, bind fields with `[formField]`, and define validation in the schema. Use field state for errors and pending state, and the supported submission API to prevent duplicate submissions and surface server errors. Keep native labels, names and error associations; field state does not itself prove accessibility.
+- Do not mix form patterns within a form as incidental cleanup. Test invalid and pending validation, valid submission, duplicate submission, server errors and changed input.
+- See [comparison of form systems](https://angular.dev/guide/forms/signals/comparison), [Signal Forms](https://angular.dev/guide/forms/signals/overview), [validation](https://angular.dev/guide/forms/signals/validation) and [form submission](https://angular.dev/guide/forms/signals/form-submission).
 - In SSR code, do not access browser globals without a platform check or an injected Angular token.
 - For SSR request scoping, hydration, and HTTP transfer-cache decisions, also load [security](security.md).

@@ -20,6 +20,7 @@ Check the Angular version and follow the component style already used in the tar
 - Keep templates declarative. Move complex transformations and branching into the component, a `computed`, or a pure pipe.
 - Call signals as functions in templates. Use the `async` pipe for observable-only template data, or `toSignal` where component code also needs the value.
 - Use `@defer` only for genuinely non-critical UI. Direct deferred dependencies must be standalone and not eagerly referenced outside `@defer` blocks in the same file (including view queries) to be split out; placeholder/loading/error dependencies load eagerly. Keep critical above-the-fold content eager, reserve layout space, and choose accessible triggers and loading/error states.
+- Template error boundaries (`@boundary`) are developer preview; check the exact installed minor and require explicit opt-in. Do not assume a stable Angular major makes every new template feature stable. See [error boundaries](https://angular.dev/guide/templates/error-boundaries).
 - Do not assume browser defer triggers run during SSR: default server rendering emits the placeholder (or nothing). Check the installed version and hydration configuration before choosing incremental hydration behavior.
 
 ## Lifecycle, DOM, and styles
@@ -29,5 +30,6 @@ Check the Angular version and follow the component style already used in the tar
 - Do DOM work after rendering, not in `ngOnInit`.
 - Keep styles scoped to the component. Preserve semantic HTML, labels, keyboard support, and focus behavior for interactive UI.
 - Do not mutate input objects in place on `OnPush` components.
+- Angular Aria became stable in v22. Prefer native HTML or existing components where they fit; for a new custom interactive pattern, consider the applicable headless Angular Aria directives only if the installed package and specific API are supported. Do not add the dependency or replace existing Material/CDK controls without scope. Load `frontend-a11y` and verify keyboard, focus, names, states and required human checks; using a headless primitive does not establish conformance. See [Angular v22 release](https://angular.dev/events/v22) and [Angular Aria](https://angular.dev/guide/aria).
 
 See [queries](https://angular.dev/guide/components/queries), [projection](https://angular.dev/guide/components/content-projection), [defer](https://angular.dev/guide/templates/defer), and the [v19 stabilization notes](https://github.com/angular/angular/blob/19.0.0/CHANGELOG.md).

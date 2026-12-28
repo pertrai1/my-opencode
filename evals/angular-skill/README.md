@@ -71,7 +71,7 @@ before rerunning. No process-wide signal handlers or automatic retries are added
 
 ## Guidance scenarios (optional paid eval)
 
-`guidance.mjs` evaluates minimal recommendations for 11 version, testing,
+`guidance.mjs` evaluates minimal recommendations for 15 version, testing,
 resource, SSR, component, and migration-boundary scenarios. It injects the actual
 current skill and references and uses independent case rubrics to judge responses.
 It does not test skill discovery, tool use, or a running Angular application.
@@ -96,5 +96,5 @@ Offline checks require no credentials or model calls:
 node --test tests/angular-skill-guidance.test.mjs
 ```
 
-Those checks verify scenario/config wiring and loading of current reference text.
+Those checks verify scenario/config wiring, loading of current reference text, and static v22 guidance contracts.
 They do not establish answer quality or demonstrate current live agent behavior.
