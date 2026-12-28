@@ -8,9 +8,25 @@ import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { createOpenApiHelpers } from "../skills/promptfoo-provider-setup/scripts/openapi-helpers.mjs";
 import { responseTransform } from "../skills/promptfoo-provider-setup/scripts/response-contract.mjs";
-import { load } from "../skills/promptfoo-provider-setup/scripts/vendor/js-yaml.mjs";
+import { CORE_SCHEMA, load, mergeTag } from "../skills/promptfoo-provider-setup/scripts/vendor/js-yaml.mjs";
 
 const helpers = createOpenApiHelpers((message) => { throw new Error(message); });
+
+// Both OpenAPI generators enable YAML merge keys. Use a tiny explicit
+// budget to check the parser's accounting without a CPU-intensive fixture.
+const mergeOptions = { schema: CORE_SCHEMA.withTags(mergeTag), maxTotalMergeKeys: 2 };
+
+test("YAML merge accounting preserves ordinary and under-budget empty mappings", () => {
+  assert.deepEqual(load("defaults: &d { type: string }\nfield: { <<: *d }", mergeOptions), {
+    defaults: { type: "string" }, field: { type: "string" },
+  });
+  assert.deepEqual(load("field: { <<: [{}, {}] }", mergeOptions), { field: {} });
+});
+
+test("YAML merge accounting rejects empty mappings over the explicit budget", () => {
+  assert.throws(() => load("field: { <<: [{}, {}, {}] }", mergeOptions), /maxTotalMergeKeys/);
+});
+
 
 function operationWithExample(example) {
   return {
