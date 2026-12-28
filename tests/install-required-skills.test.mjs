@@ -29,7 +29,11 @@ test("dry run leaves a clean home untouched; install and rerun use the maintaine
     assert.equal(readFileSync(path.join(link, "SKILL.md"), "utf8"), readFileSync(path.join(repository, "skills", name, "SKILL.md"), "utf8"));
   }
   assert.equal(run().match(/Already linked/g).length, 3);
-  assert.ok(existsSync(path.join(home, ".agents/skills/frontend-a11y/A11Y.md")));
+  for (const filename of ["A11Y.md", "references/guide-form-controls.md", "templates/ACCESSIBILITY.md",
+    "tools/verify-a11y.py", "tools/contrast-check.py"]) {
+    const file = path.join(home, ".agents/skills/frontend-a11y", filename);
+    assert.equal(realpathSync(file), realpathSync(path.join(repository, "skills/frontend-a11y", filename)));
+  }
   assert.equal(realpathSync(path.join(home, ".agents/skills/codescene-mcp/references/setup.md")), realpathSync(path.join(repository, "docs/codescene-setup.md")));
 });
 

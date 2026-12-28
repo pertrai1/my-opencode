@@ -31,3 +31,20 @@ test("the child remains read-only and preserves findings when guidance is absent
   assert.match(text(body), /do not claim current browser support/);
   assert.match(text(body), /No accessibility findings.*Still report required human validation and material uncertainty/);
 });
+
+const skill = text(read("../skills/frontend-a11y/SKILL.md"));
+
+test("accessibility scope is the delivered interface inventory, not the request label", () => {
+  assert.match(skill, /Inventory every component in the delivered interface/);
+  assert.match(skill, /even when the request does not name it/);
+  assert.match(skill, /read only the matching guides/);
+  assert.match(skill, /mechanical-edit exception does not waive these accessibility checks/);
+});
+
+test("preview evidence distinguishes static coverage from observed behavior", () => {
+  assert.match(skill, /previews shared for review/);
+  assert.match(skill, /guide name alone is not evidence that its scenarios ran/);
+  assert.match(skill, /static gate PASS does not establish report PASS/);
+  assert.match(skill, /NOT RUN.*exact reason/);
+  assert.match(skill, /read-only review.*supplied diff/);
+});
