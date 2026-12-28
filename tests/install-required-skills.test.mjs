@@ -76,8 +76,8 @@ test("web guidance uses the existing constrained-agent shell allowance", () => {
   const skill = readFileSync(path.join(repository, "skills/modern-web-guidance/SKILL.md"), "utf8");
   const commands = [...skill.replaceAll(/^> ?/gm, "").matchAll(/```sh\n([^`]+)```/g)]
     .map(match => match[1].trim());
-  assert.equal(commands.length, 3);
-  for (const command of commands) assert.match(command, /^npx -y modern-web-guidance@latest (search|list|retrieve)\b/);
+  assert.equal(commands.length, 5);
+  for (const command of commands) assert.match(command, /^npx -y modern-web-guidance@latest (search|list|retrieve|legacy-scan)\b/);
   assert.doesNotMatch(skill, /\bpnpx\b|\bnpx\.cmd\b|npx --offline/);
   for (const agent of ["implementer", "tdd-orchestrator", "sdlc-orchestrator"]) {
     const content = readFileSync(path.join(repository, "agents", `${agent}.md`), "utf8");
@@ -115,4 +115,31 @@ test("web guidance research depends on the task without waiving accessibility or
   ]) assert.ok(prose.includes(phrase), `skill must keep: ${phrase}`);
   assert.ok(!prose.includes("with a `### Modern Web Guidance` section"), "separate report section must stay removed");
   assert.match(a11y, /mechanical-edit exception does not waive these accessibility checks/);
+});
+
+test("modern web search contract uses the current version and bounded generic search", () => {
+  const skill = readFileSync(path.join(repository, "skills/modern-web-guidance/SKILL.md"), "utf8");
+  const prose = skill.replace(/\s+/g, " ");
+  assert.match(skill, /--skill-version 2026_12_03-43a3eefc/);
+  assert.match(prose, /2–5 word action-oriented English query/);
+  assert.match(prose, /single web platform capability/);
+  assert.match(prose, /Do not send private code, diffs, paths, or identifiers/);
+  assert.match(prose, /id.*description/);
+  assert.doesNotMatch(skill, /"similarity":/);
+  assert.match(prose, /rephrase .* once/);
+  assert.match(prose, /list --categories/);
+  assert.match(prose, /list -c <name>/);
+  assert.match(prose, /do not retrieve unrelated guides/);
+});
+
+test("modern web retrieval and legacy scan remain scoped and observable", () => {
+  const skill = readFileSync(path.join(repository, "skills/modern-web-guidance/SKILL.md"), "utf8");
+  const prose = skill.replace(/\s+/g, " ");
+  assert.match(prose, /specific use-case guides.*broader discipline guide/);
+  assert.match(prose, /9\.5 KB.*temporary file.*read.*in full/);
+  assert.match(prose, /Only when explicitly asked for broad, open-ended modernization/);
+  assert.match(prose, /Do not run a legacy scan for a specific feature or component/);
+  assert.match(prose, /keepWhen.*dropWhen/);
+  assert.match(prose, /partial scans.*not evidence/);
+  assert.match(prose, /name the retrieved guide IDs/);
 });

@@ -18,8 +18,8 @@ description: |
 
 # Modern Web Guidance
 
-Vendored from [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance/tree/b31dc0a43ff5d19bcf386a3476a216f3b39a6f55)
-at commit `b31dc0a43ff5d19bcf386a3476a216f3b39a6f55` under the included
+Vendored from [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0)
+at release 1.0.5, commit `f86bda736bdb4cf7391e097b74adb0c2c8b700d0` under the included
 [Apache-2.0 license](LICENSE). Local changes: Markdown formatting, this
 provenance notice, task-dependent research triggers with a mechanical-edit
 exception, brief disclosure in the normal completion summary, and launcher
@@ -51,57 +51,46 @@ browser-support requirements.
 
 ### Step 1. Search Use Cases
 
-Search with an action-oriented query summarizing what you want to achieve using the `search` command. Run `modern-web-guidance` directly with `npx`.
+Use a 2–5 word action-oriented English query for a single web platform capability
+or UI pattern. Name the implied UI primitive (for example, "confirmation modal
+dialog" rather than "confirm destructive action"). Split multi-feature tasks
+into separate searches. Omit framework names and app-specific nouns. Do not send
+private code, diffs, paths, or identifiers in external queries.
 
 ```sh
-npx -y modern-web-guidance@latest search "<query>" --skill-version 2026_10_12-dacb5911
+npx -y modern-web-guidance@latest search "<query>" --skill-version 2026_12_03-43a3eefc
 ```
 
-**Example Output**:
+Results contain an `id` and `description`. Judge relevance by the description,
+not similarity scores. If a match is found, retrieve it directly without listing.
+For weak or empty matches, rephrase the search once with a concrete HTML/CSS/UI
+component noun or synonym before using the category list:
 
-```json
-[
-  {
-    "id": "optimize-image-priority",
-    "description": "Optimize the loading priority of Largest Contentful Paint (LCP) candidate images.",
-    "category": "performance",
-    "featuresUsed": [ "Fetch priority" ],
-    "tokenCount": 985,
-    "similarity": 0.7289
-  },
-  {
-    "id": "defer-rendering-heavy-content",
-    "description": "Reduce rendering times in content-heavy web pages by deferring rendering for offscreen content.",
-    "category": "performance",
-    "featuresUsed": [ "content-visibility", "hidden=\"until-found\"" ],
-    "tokenCount": 1250,
-    "similarity": 0.6961
-  }
-]
+```sh
+npx -y modern-web-guidance@latest list --categories
 ```
 
-> **Note**: If search results are vague, return no matches, or show low similarity scores, run the `list` command to browse all guides:
->
-> ```sh
-> npx -y modern-web-guidance@latest list
-> ```
+```sh
+npx -y modern-web-guidance@latest list -c <name>
+```
 
----
+For broad UI audits, an unfiltered list can be useful. If no description matches
+after the focused search and relevant list checks, do not retrieve unrelated guides.
 
 ### Step 2. Retrieve Best Practices
 
-Once you have a relevant `id` from the search results, call this script using the `retrieve` command to get the full guide. You can pass multiple IDs separated by commas.
+Retrieve both the specific use-case guides and any relevant broader discipline guide
+(e.g. HTML, CSS, JavaScript, forms, accessibility, color, performance, or security).
+Use only IDs confirmed by search or list results. Pass multiple IDs separated by commas.
 
 ```sh
 npx -y modern-web-guidance@latest retrieve "<id>"
 ```
 
-If the output is truncated, you must repeat the command but redirect to a file and read that file.
-
-**Example Output**:
-`The markdown content of the guide describing implementation steps...`
-
----
+If the CLI saves large output (> 9.5 KB) to a temporary file, read that exact path
+in full using the file-reading tool, continuing through remaining line ranges as
+needed. Do not cite an unread guide. If output is otherwise truncated, retrieve again
+into a file only within the existing permission scope and read the complete result.
 
 ### Step 3. Verify Guidance Compliance
 
@@ -121,10 +110,32 @@ Never invent guide IDs, quotations, or successful lookups. After compaction,
 retrieve a guide again before citing it. If a needed lookup is unavailable, report
 that and what remains unverified.
 
+## Optional modernization scan
+
+Only when explicitly asked for broad, open-ended modernization or a legacy-pattern
+scan, use the following alternative flow. Do not run a legacy scan for a specific
+feature or component update, fix, or audit. Limit the path to the explicitly
+authorized project or directory; never scan a home directory or unrelated checkout.
+
+```sh
+npx -y modern-web-guidance@latest legacy-scan "<path>" --json
+```
+
+- Inspect results against each finding's `keepWhen` and `dropWhen` rubric before
+  reporting. Retain intentional fallbacks and exclude false positives.
+- Report actual coverage and limitations: the scanner implements deterministic
+  rules for only about 20% of the guidance corpus. Empty or partial scans are not
+  evidence that all modern-web concerns are resolved; disclose skipped files,
+  parse failures, and scan limits.
+- Only if implementation is requested, retrieve matching guides, apply verified
+  changes, and re-scan the modified files. Do not change valid fallback code to
+  force zero findings.
+
 ## Using npx
 
-- Use `npx -y modern-web-guidance@latest` for every lookup, including when `pnpm` is installed.
+- Use `npx -y modern-web-guidance@latest` for every lookup or authorized scan, including when `pnpm` is installed.
 - Keep the existing narrow `npx -y modern-web-guidance@latest *` allowance. Do not broaden agent permissions or switch launchers to run this skill.
+- Release 1.0.5 requires Node.js 22 or later; verify the active runtime before invoking it.
 - Windows is outside this repository's supported skill-installation workflow.
 - Fetching and running `modern-web-guidance` requires outbound network access. If running in a sandboxed, permission-gated, or approval-based environment (e.g., Codex, Claude Code), **proactively request approval/allowlisting for the command with network access BEFORE executing it the first time**, avoiding sandbox network timeouts.
 - In sandboxed environments where `~/.npm` is read-only or restricted, set `NPM_CONFIG_CACHE=/tmp/npm-cache`.
