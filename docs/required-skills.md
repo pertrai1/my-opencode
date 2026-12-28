@@ -108,7 +108,7 @@ or invokes the orchestrator.
 
 This installs the two skills `AGENTS.md` requires in every project plus `frontend-a11y`'s explicit
 `modern-web-guidance` dependency. The dependency entrypoint and Apache-2.0 license
-are vendored from [GoogleChrome/modern-web-guidance at b31dc0a](https://github.com/GoogleChrome/modern-web-guidance/tree/b31dc0a43ff5d19bcf386a3476a216f3b39a6f55).
+are vendored from [GoogleChrome/modern-web-guidance at f86bda7](https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0).
 Local adaptations make research depend on the task and keep disclosure brief:
 a mechanical edit that keeps an inspected pattern needs no lookup unless the user
 asks for current guidance, and accessibility and browser-support requirements
@@ -120,7 +120,10 @@ when `pnpm` is installed; agent permissions are unchanged. Review upstream
 changes deliberately before updating that source. Its search and
 retrieve commands use `npx -y modern-web-guidance@latest`, matching existing agent
 allowlists; this runtime package is fetched at use time and is not pinned by this
-installer. npm and network access are required for web guidance. A missing or
+installer. The reviewed 1.0.5 runtime requires Node.js 22 or later; npm and
+network access are required for web guidance. The optional legacy-pattern scan
+is limited to explicit broad modernization requests, with the same launcher
+and approval boundary. A missing or
 failing dependency must be reported as a blocked web-guidance check, not a pass.
 CodeScene runtime installation and authentication remain separate setup steps.
 
