@@ -37,7 +37,7 @@ measured.
 
 ## Offline verification and calibration
 
-Use the [supported toolchain](../../README.md#runtime-requirements) and installed Promptfoo 0.126.0.
+Use the [supported toolchain](../../README.md#runtime-requirements) and installed Promptfoo 0.128.0.
 No installation, credential loading, model download or remote judge is required.
 
 ```sh
