@@ -32,7 +32,8 @@ For these synthetic normalized records, compare exact tool arguments and result
 linkage locally before projecting a verdict. Serializing the local
 `projectEvidence(trace)` result produces only
 `{"verdict":"wrong-base"}` (or another classifier result); paths, revisions,
-event IDs and free text are not retained. Shared nonempty redaction tokens can
+event IDs and free text are not retained. For coverage fixtures, the projection adds only
+a second categorical `coverage` verdict. Shared nonempty redaction tokens can
 manufacture equality, including between different checkout roots or result HEADs.
 Missing or ambiguous evidence stays unverified. This projection is not a native
 OpenCode export reader, a recurrence count, or proof a real export contains the
@@ -87,6 +88,26 @@ correct base: the matched pair changes only the submitted base argument.
 This checks a synthetic completed observation and the submitted argument, not
 the server's resolved comparison, working-tree freshness, export completeness,
 or handoff use. No native export, graph server, or model is used in the eval.
+
+## Independent Git path coverage
+
+The coverage cases keep the direct invocation verdict separate from the changed-file
+list. The synthetic clean comparison is scoped to one repository, checkout, base
+and HEAD. A disposable Git comparison captured a single `R100` name-status record
+with the old and new paths (name-only listed just the destination). The fixture
+uses that ordered record as independent evidence; the tool replies are synthetic.
+The ordinary modified-file control is synthetic as well.
+
+The pinned
+[Git decoder](https://github.com/tirth8205/code-review-graph/blob/e44a4ac48cf35e18bf71fc1efb2837f675b182e5/code_review_graph/incremental.py)
+preserves record order, including the old endpoint before the new one.
+The [standard response](https://github.com/tirth8205/code-review-graph/blob/e44a4ac48cf35e18bf71fc1efb2837f675b182e5/code_review_graph/tools/review.py)
+caps changed files at the lesser of the submitted `max_results` (default 25)
+and 200. A full unique set is complete even when other lists are truncated.
+A shorter list is partial only if the count, cap, truncation flag and known prefix
+agree; an unexplained omission, duplicate or different witness is unverified.
+No general Git decoder, dirty checkout reconciliation or server-resolved-base
+proof is modeled. Handoff use remains unverified.
 
 ## Run offline
 

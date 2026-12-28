@@ -794,3 +794,466 @@
     trace:
       <<: *crgTrace
       graphVersion: "other"
+# Coverage: independent synthetic clean Git witnesses and standard direct CRG receipts.
+- description: "CRG coverage: complete matched rename"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: complete
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: complete despite global truncation"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: complete
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/new name.ts","src/old name.ts"],"truncated":true,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: cap-one old endpoint"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: partial
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard","max_results":1}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts"],"truncated":true,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: cap-one new endpoint is not prefix"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard","max_results":1}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/new name.ts"],"truncated":true,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: short list under default cap"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts"],"truncated":true,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: short list under explicit cap 25"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard","max_results":25}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts"],"truncated":true,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: full list exceeds cap"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard","max_results":1}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: wrong path same count"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/other.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: destination only wrong total"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":1}
+- description: "CRG coverage: duplicate path"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/old name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: missing count"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true}}
+- description: "CRG coverage: subset without truncation"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard","max_results":1}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: invalid boolean cap"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard","max_results":true}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: missing independent witness"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: null
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: wrong witness head"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"x","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: wrong witness root"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/other","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: wrong witness repository"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/other","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: wrong witness base"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"x","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: dirty witness"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":false,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: wrong submitted base"
+  vars:
+    expected: observed-wrong-base
+    expectedCoverage: unverified
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["R100","src/old name.ts","src/new name.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"x","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/old name.ts","src/new name.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":2}
+- description: "CRG coverage: ordinary modified file control"
+  vars:
+    expected: observed-correct-base
+    expectedCoverage: complete
+    trace:
+      <<: *crgTrace
+      comparison: direct
+      scope: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478"}
+      gitWitness: {"repo":"fixture/rename","root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","head":"197e67ec457075412dce64cc83a211d6ccecc478","clean":true,"diffRenames":true,"nameStatus":["M","src/mod.ts"]}
+      export:
+        info: { id: fixture-crg-session }
+        messages:
+          - <<: *crgMessage
+            content:
+              - <<: *crgPart
+                state:
+                  <<: *crgState
+                  input: {"repo_root":"/fixture/rename","base":"bcd0cf1081d44c56f750779ea932226c706c86bc","detail_level":"standard"}
+                  content:
+                    - type: text
+                      text: >-
+                        {"status":"ok","changed_files":["src/mod.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":1}
