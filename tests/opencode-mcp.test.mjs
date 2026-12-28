@@ -133,3 +133,23 @@ test('only build can apply graph refactors, which bypass edit path rules', async
     assert.equal(effectOf(rules, action), 'deny', `agents/${file}`);
   }
 });
+
+test('CodeScene guidance distinguishes reviewed upstream from the runtime pin', async () => {
+  const { servers } = await loadConfig();
+  const guide = fs.readFileSync(new URL('../docs/codescene-setup.md', import.meta.url), 'utf8');
+  const skill = fs.readFileSync(new URL('../skills/codescene-mcp/SKILL.md', import.meta.url), 'utf8');
+  const version = servers.codescene.command.at(-1).split('@').at(-1);
+  assert.ok(guide.includes(`Keep the configured ${version} pin`));
+  assert.match(guide, /MCP-1\.5\.28\/skills\/installing-and-activating-codehealth-mcp\/SKILL\.md/);
+  assert.match(guide, /same connection.*`tools\/list`/);
+  assert.match(skill, /MCP-1\.5\.28\/docs\/AGENTS-standalone\.md/);
+});
+
+test('CodeScene skill names exact inputs for the existing standalone workflow', () => {
+  const skill = fs.readFileSync(new URL('../skills/codescene-mcp/SKILL.md', import.meta.url), 'utf8');
+  assert.match(skill, /`code_health_review`.*`file_path`/);
+  assert.match(skill, /`pre_commit_code_health_safeguard`.*`git_repository_path`/);
+  assert.match(skill, /`analyze_change_set`.*`git_repository_path`.*`base_ref`/);
+  assert.match(skill, /`verify_installation`.*`git_repository_path`/);
+  assert.match(skill, /connected transport establishes discovery, not successful licensed analysis/);
+});
