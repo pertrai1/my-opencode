@@ -50,10 +50,11 @@ or each project. The required-skills installer above does not manage OpenSpec.
 
 With an installed OpenSpec CLI, first check that `openspec init --help` lists
 `--scope` and `openspec update --help` lists `--dry-run`. The commands below
-were checked with OpenSpec 2.1.1. Before initialization, use
+were checked with OpenSpec 2.4.2 in an isolated Linux fixture (Node.js 24).
+Before initialization, use
 `openspec config list --json` to inspect the active profile and selected
 workflows. Keep every workflow you still need in the profile. Inspect existing
-`openspec-*` definitions in your shared, client-specific, and project skill
+`openspec` and `openspec-*` definitions in your shared, client-specific, and project skill
 directories, and back up any customizations before continuing.
 
 **Initialization changes the shared skill catalogue.** It can replace
@@ -75,10 +76,20 @@ openspec update "$setup" --dry-run --json
 Initialization writes an `openspec/` directory under the setup directory and
 installs the selected profile's skills in the home catalogue. It does not
 initialize the code project. Keep the setup directory for refreshes. Before
-running an update without `--dry-run`, inspect the preview for profile changes
-or removals. The core profile is not the entire workflow set; select optional
+running an update without `--dry-run`, inspect `changes`, `notes`,
+`globalSkills.changes` (when present), `asks`, and `failures`, not just
+the ordinary change list. An edited global skill may appear only in the
+global-skills plan; resolve the edit and any failure before accepting an update
+in an interactive terminal. The preview does not apply changes. Do not use
+`--force` to bypass approval: it can discard affected customizations. Preview
+from the dedicated bootstrap directory, not a project with its own skills.
+The core profile is not the entire workflow set; select optional
 workflows in OpenSpec's profile only when needed. This setup does not install
-legacy `opsx-*` wrappers.
+legacy `opsx-*` wrappers. In the clean 2.4.2 fixture, core installed seven shared skills,
+including the `openspec` router; the unchanged preview had no changes, failures
+or approval request. A deliberately edited global Explore skill was listed as
+`edit: edited` with `asks: true`, and its bytes were unchanged by the preview.
+Client discovery on the user's machines was not tested.
 
 Restart the clients and check from an unrelated code project that both list the
 OpenSpec skills expected for the selected profile. Check that each resolves to
@@ -87,7 +98,10 @@ Listing a skill does not prove an agent will invoke it.
 
 Skill installation and planning-root selection are separate. If the code
 project should contain no planning files, use a separate
-[registered OpenSpec store](https://github.com/Fission-AI/OpenSpec/blob/v2.1.1/docs/cli.md#stores-standalone-openspec-repos).
+[registered OpenSpec store](https://github.com/Fission-AI/OpenSpec/blob/v2.4.2/docs/cli.md#stores-standalone-openspec-repos).
+For a new store, the 2.4.2 setup command requires an explicit ID and path in
+non-interactive use. Review the destination before creating it;
+`openspec store setup <id> --path <path> --no-init-git --json` avoids Git actions.
 From the code project, verify the store explicitly:
 
 ```bash
@@ -98,7 +112,9 @@ openspec list --store "$store_id"
 ```
 
 Confirm that `root.source` is `store` and that `root.store_id` and `root.path`
-identify the intended planning directory. For this repository's SDLC workflow,
+identify the intended planning directory. The fixture store setup, list and
+explicit context commands returned the expected store root without creating
+planning files in the unrelated code directory. For this repository's SDLC workflow,
 select `sdlc-orchestrator` in OpenCode and identify both the store and code
 checkout. Start by asking it to inspect the change and report the next phase
 without writes. Do not assume an upstream skill or command selects the store
