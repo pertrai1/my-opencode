@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: "Improve discovery: synthetic trace calibration, no live agent"
+prompts:
+  - "{{expected}}"
+providers:
+  - echo
+tests: file://examples.yaml
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://evidence.mjs
