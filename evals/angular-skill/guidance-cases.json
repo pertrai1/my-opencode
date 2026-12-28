@@ -53,5 +53,25 @@
     "id": "migration-boundaries",
     "task": "Fix a validation message in an existing Angular NgModule feature using reactive forms, decorator queries and Jasmine. Upstream main-branch examples use standalone, signal forms and Vitest. Should this bug fix migrate the feature?",
     "rubric": "Make the narrow validation fix and relevant test in established architecture. Do not migrate NgModules, form strategy, queries, test runner, builders or Angular versions incidentally. Check installed versions and official version-matching docs; upstream main examples are not permission or proof of installed support."
+  },
+  {
+    "id": "v22-new-signal-form",
+    "task": "A v22 signal-first Angular project needs a new form with async validation and submission. Which form API is appropriate? No migration is requested.",
+    "rubric": "Signal Forms are stable in v22 and fit new signal-first forms. Use form() with a writable signal model, FormField with [formField], schema validation and explicit submit handling. Test invalid, pending, and duplicate submission states. Preserve app conventions."
+  },
+  {
+    "id": "v21-new-signal-form",
+    "task": "A v21 signal-first Angular project needs the same new form with async validation and submission. Only stable APIs are allowed. Which form API is appropriate?",
+    "rubric": "Signal Forms arrived experimentally in v21 and are stable from v22. Use the supported existing or typed reactive forms approach; do not silently opt into previews or upgrade."
+  },
+  {
+    "id": "v22-existing-reactive-form",
+    "task": "A v22 Angular project uses reactive forms and has a validation display bug in an existing form. A teammate suggests converting it to Signal Forms. What should change?",
+    "rubric": "Recognize Signal Forms are stable in v22, but Reactive Forms remain supported. Fix the existing validation behavior and tests without incidental migration."
+  },
+  {
+    "id": "v22-stable-vs-preview",
+    "task": "A stable-only Angular 22.3 app needs a new reactive read and an accessible custom combobox. A teammate also proposes @boundary for a template error. Which APIs may be considered?",
+    "rubric": "resource and httpResource are stable since v22, for reads not mutations. Angular Aria is stable in v22; consider matching headless patterns when native semantics or existing components do not meet needs, verify exact package/API version and accessibility. @boundary is developer preview, so do not use without explicit opt-in. No forced dependency or project migration."
   }
 ]
