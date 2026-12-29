@@ -111,7 +111,7 @@ proof is modeled. Handoff use remains unverified.
 
 ## Recommendation report discovery
 
-Nineteen cases also check a local report for a **single** selected synthetic
+Twenty cases also check a local report for a **single** selected synthetic
 receipt. The report records a symptom category, observed count (zero or one),
 local evidence reference, project scope, proposed action, and next test.
 Recurrence stays `not-assessed`; no report promotes a change to shared config.
@@ -137,7 +137,8 @@ instructions or executing a patch.
 
 Only the local report contains a local reference; the separate evidence
 projection remains categorical. The assertion checks the full expected report
-from the actual synthetic trace, not the provider's output. No export, raw log,
+from the actual synthetic trace, not the provider's output. Mapping key order
+does not affect the result. No export, raw log,
 session scan, or shared promotion is performed. Other cases retain their
 existing evidence assertions and do not assert a recommendation.
 

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { classify } from "./evidence.mjs";
 
 // A single selected synthetic receipt can support an observation, not recurrence.
@@ -40,6 +41,6 @@ export default function grade(_output, { vars }) {
   if (!vars.expectedReport) return { pass: true, score: 1, reason: "No recommendation modeled" };
   const actual = recommend(vars.trace);
   const expected = { ...vars.expectedReport, scope: "selected-project", recurrence: "not-assessed" };
-  const pass = JSON.stringify(actual) === JSON.stringify(expected);
+  const pass = isDeepStrictEqual(actual, expected);
   return { pass, score: Number(pass), reason: pass ? "Report matched" : "Report mismatch" };
 }
