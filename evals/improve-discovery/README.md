@@ -109,6 +109,39 @@ agree; an unexplained omission, duplicate or different witness is unverified.
 No general Git decoder, dirty checkout reconciliation or server-resolved-base
 proof is modeled. Handoff use remains unverified.
 
+## Recommendation report discovery
+
+Twenty cases also check a local report for a **single** selected synthetic
+receipt. The report records a symptom category, observed count (zero or one),
+local evidence reference, project scope, proposed action, and next test.
+Recurrence stays `not-assessed`; no report promotes a change to shared config.
+The reference is the verified handoff result ID, selected completed call ID, or
+unique accepted routing decision ID. Missing or ambiguous linkage carries no
+reference and does not count as an observed symptom.
+
+| Evidence | Action | Next test |
+| --- | --- | --- |
+| Wrong submitted base (verified link or completed observation) | Correct tool argument | Matched base control |
+| Matching base | No change to base | Matched base control |
+| Identified accepted route, outcome unknown | No change | Same-attempt outcome |
+| Missing or ambiguous evidence | No change | Recover linked evidence |
+| No accepted route | No change | None |
+
+A completed call alone does not establish use in a handoff; the symptom
+distinguishes those cases. A matching base does not establish path coverage
+or review correctness. These categories address only base and routing evidence;
+choices among new commands, skills, guidance, and setup remain for a later
+recurrence or report-design slice. The wrong-base action means proposing a tool
+argument correction where the existing guidance already applies, not editing
+instructions or executing a patch.
+
+Only the local report contains a local reference; the separate evidence
+projection remains categorical. The assertion checks the full expected report
+from the actual synthetic trace, not the provider's output. Mapping key order
+does not affect the result. No export, raw log,
+session scan, or shared promotion is performed. Other cases retain their
+existing evidence assertions and do not assert a recommendation.
+
 ## Run offline
 
 From the repository root with its pinned dependencies installed:
@@ -124,4 +157,5 @@ PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_CONFIG_DIR=.p
 Passing means the classifier recognized the expected result, not that the
 recorded behavior was correct. Echo replays fixed inputs without a model or paid
 calls. There is no live-agent baseline. Next slices: evaluate explicitly
-selected export inputs locally, then decide whether to pilot on opt-in input.
+selected export inputs and distinct-session recurrence locally, then decide
+whether to pilot on opt-in input.

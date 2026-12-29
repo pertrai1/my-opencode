@@ -9,3 +9,5 @@ defaultTest:
   assert:
     - type: javascript
       value: file://evidence.mjs
+    - type: javascript
+      value: file://recommendation.mjs
