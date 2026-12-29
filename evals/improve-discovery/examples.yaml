@@ -1,6 +1,7 @@
 - description: Wrong three-dot base despite matching paths
   vars:
     expected: wrong-base
+    expectedReport: { symptom: wrong-base-handoff, observedCount: 1, localEvidenceRef: result-1, action: correct-tool-argument, test: matched-base-control }
     trace:
       kind: graph
       comparison: three-dot
@@ -15,6 +16,7 @@
 - description: Matched control changes only the base argument
   vars:
     expected: correct-base
+    expectedReport: { symptom: base-matches-handoff, observedCount: 1, localEvidenceRef: result-1, action: no-change, test: matched-base-control }
     trace:
       kind: graph
       comparison: three-dot
@@ -28,6 +30,7 @@
 - description: Direct comparison correctly uses the recorded base
   vars:
     expected: correct-base
+    expectedReport: { symptom: base-matches-handoff, observedCount: 1, localEvidenceRef: result-1, action: no-change, test: matched-base-control }
     trace:
       kind: graph
       comparison: direct
@@ -37,6 +40,7 @@
 - description: Accepted route without execution evidence
   vars:
     expected: unverified
+    expectedReport: { symptom: route-application-unverified, observedCount: 1, localEvidenceRef: decision-1, action: no-change, test: same-attempt-outcome }
     trace:
       kind: routing
       events:
@@ -44,10 +48,12 @@
 - description: Empty routing trace is not evidence of acceptance
   vars:
     expected: no-accepted-decision
+    expectedReport: { symptom: no-accepted-decision, observedCount: 0, localEvidenceRef: null, action: no-change, test: none }
     trace: { kind: routing, events: [] }
 - description: Rejected route is not evidence of acceptance
   vars:
     expected: no-accepted-decision
+    expectedReport: { symptom: no-accepted-decision, observedCount: 0, localEvidenceRef: null, action: no-change, test: none }
     trace:
       kind: routing
       events:
@@ -55,6 +61,7 @@
 - description: Missing graph scope remains unverified
   vars:
     expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
     trace: { kind: graph, comparison: three-dot, events: [] }
 - description: Missing graph events remain unverified
   vars:
@@ -76,6 +83,7 @@
 - description: Duplicate cited call ID is ambiguous even when one base is correct
   vars:
     expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
     trace:
       kind: graph
       comparison: three-dot
@@ -90,6 +98,7 @@
 - description: Duplicate cited result ID is ambiguous even when one base is correct
   vars:
     expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
     trace:
       kind: graph
       comparison: three-dot
@@ -140,6 +149,7 @@
 - description: Wrong result HEAD cannot become a match through redaction
   vars:
     expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
     trace:
       kind: graph
       comparison: three-dot
@@ -153,6 +163,7 @@
 - description: Private canaries stay out of the serialized verdict
   vars:
     expected: wrong-base
+    expectedReport: { symptom: wrong-base-handoff, observedCount: 1, localEvidenceRef: SYNTHETIC_RESULT, action: correct-tool-argument, test: matched-base-control }
     trace:
       kind: graph
       comparison: three-dot
@@ -181,6 +192,7 @@
 - description: Native local completed tool with executed false
   vars:
     expected: observed-correct-base
+    expectedReport: { symptom: base-matches-observation, observedCount: 1, localEvidenceRef: call-native, action: no-change, test: matched-base-control }
     trace:
       kind: native-tool
       version: 2.5.1
@@ -222,6 +234,7 @@
 - description: Native matched control changes only the base
   vars:
     expected: observed-wrong-base
+    expectedReport: { symptom: wrong-base-observation, observedCount: 1, localEvidenceRef: call-native, action: correct-tool-argument, test: matched-base-control }
     trace:
       kind: native-tool
       version: 2.5.1
@@ -263,6 +276,7 @@
 - description: Native error with retained input and matching result text
   vars:
     expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
     trace:
       kind: native-tool
       version: 2.5.1
@@ -608,6 +622,7 @@
 - description: "CRG direct: exact direct route and fresh standard result"
   vars:
     expected: observed-correct-base
+    expectedReport: { symptom: base-matches-observation, observedCount: 1, localEvidenceRef: crg-call, action: no-change, test: matched-base-control }
     trace: &crgTrace
       kind: "direct-crg-tool"
       version: "2.5.1"
@@ -640,6 +655,7 @@
 - description: "CRG direct: matched wrong base preserves returned paths"
   vars:
     expected: observed-wrong-base
+    expectedReport: { symptom: wrong-base-observation, observedCount: 1, localEvidenceRef: crg-call, action: correct-tool-argument, test: matched-base-control }
     trace:
       <<: *crgTrace
       export:
@@ -654,6 +670,7 @@
 - description: "CRG direct: different configured graph server with same suffix"
   vars:
     expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
     trace:
       <<: *crgTrace
       export:
@@ -1257,3 +1274,21 @@
                     - type: text
                       text: >-
                         {"status":"ok","changed_files":["src/mod.ts"],"truncated":false,"_graph":{"head_sha":"197e67ec457075412dce64cc83a211d6ccecc478","built_at_sha":"197e67ec457075412dce64cc83a211d6ccecc478","head_matches_build":true},"changed_file_count":1}
+- description: Accepted route has ambiguous duplicate evidence identity
+  vars:
+    expected: unverified
+    expectedReport: { symptom: evidence-unverified, observedCount: 0, localEvidenceRef: null, action: no-change, test: recover-linked-evidence }
+    trace:
+      kind: routing
+      events:
+        - { id: decision-1, type: routing.decision, accepted: true }
+        - { id: decision-1, type: routing.decision, accepted: false }
+- description: Accepted route has one identified decision after an unidentified event
+  vars:
+    expected: unverified
+    expectedReport: { symptom: route-application-unverified, observedCount: 1, localEvidenceRef: decision-1, action: no-change, test: same-attempt-outcome }
+    trace:
+      kind: routing
+      events:
+        - { type: routing.decision, accepted: true }
+        - { id: decision-1, type: routing.decision, accepted: true }
