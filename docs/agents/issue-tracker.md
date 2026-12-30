@@ -2,6 +2,9 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
+Before publishing agent-authored issue or PR content, follow the shared
+[agent attribution policy](style-guide.md#agent-attribution-for-external-posts).
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.

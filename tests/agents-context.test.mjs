@@ -119,10 +119,36 @@ test("PR review focus is distinct from verification and preserves proportional r
 
 test("optional rich handoffs keep numeric risk and material decisions visible", () => {
   assert.match(handoff, /optional.*filled-segment meter/);
-  assert.match(handoff, /numeric score and risk label in text/);
+  assert.match(handoff, /Keep the numeric score and risk label in text/);
   assert.match(handoff, /the meter represents that score, not confidence or approval/);
   assert.match(handoff, /<details>.*<summary>/);
-  assert.match(handoff, /Keep material findings, limits, and decisions visible/);
+  assert.match(handoff, /Keep material findings, limits, and decisions visible outside the disclosure/);
   assert.match(handoff, /plain Markdown.*when.*not supported/);
   assert.match(handoff, /no remote badge or tracking image/);
+});
+
+const styleGuide = read("docs/agents/style-guide.md");
+const attribution = styleGuide.split("\n## Agent attribution for external posts\n")[1]
+  ?.split("\n## ")[0].replace(/\s+/g, " ") ?? "";
+
+test("agent-authored shared-account posts visibly identify the agent and account", () => {
+  assert.match(attribution, /When posting agent-authored content through a human or shared account, explicitly identify the actual agent and the account/);
+  assert.match(attribution, /issue and PR descriptions, conversation comments, inline comments, and submitted reviews/);
+  assert.match(attribution, /Keep attribution visible in each post, not only in an HTML comment or collapsed details/);
+  assert.match(attribution, /Use one short attribution line for comments and reviews/);
+});
+
+test("attribution does not fabricate metadata or grant human authorization", () => {
+  assert.match(attribution, /Name the model, harness, and versions when known; use `not recorded` for unknown metadata rather than guessing/);
+  assert.match(attribution, /Treat agent-authored content as advice or evidence, not human authorization/);
+  assert.match(attribution, /Neither an account username nor a self-reported signature alone establishes human authorship/);
+  assert.match(attribution, /Verify explicit human authorization when approval or authority matters/);
+  assert.match(attribution, /Attribution grants no permission to post, approve, or merge/);
+});
+
+test("handoffs and issue posting routes reference the canonical attribution policy", () => {
+  assert.match(handoff, /\[agent attribution policy\]\(style-guide\.md#agent-attribution-for-external-posts\)/);
+  assert.match(handoff, /include the publishing account and contributor role in this section rather than duplicating attribution/);
+  const issueTracker = read("docs/agents/issue-tracker.md");
+  assert.match(issueTracker, /\[agent attribution policy\]\(style-guide\.md#agent-attribution-for-external-posts\)/);
 });
