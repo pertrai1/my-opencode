@@ -32,6 +32,17 @@ saved project approvals can satisfy an `ask`; configured denies remain enforced.
 The wildcard rule uses no machine-specific paths. Restart OpenCode on each
 computer after updating its configuration. See the [v2 permissions documentation](https://opencode.ai/v2/docs/permissions/#directories).
 
+OpenCode [v2.7.0](https://opencode.ai/changelog/v2.7.0) enables the native
+Code Mode API in local sessions by default. The global `opencode_api` permission
+denies all `fetch("opencode:///api/...")` requests, including session reads and
+mutations, without changing the separate `webfetch`, `execute`, or `shell` rules.
+There are no agent-specific exceptions in this repository. A future selected-session
+workflow must authorize its exact read-only scope separately; do not grant a
+wildcard session-history read. This rule does not block the shell CLI, built-in
+session tools, or the older shell-gated native API in v2.6 local/dev builds.
+The existing Explore `execute` deny and direct read-only graph route remain
+unchanged. Restart OpenCode after updating.
+
 ### Agent model assignments
 
 | Model | Agents |
