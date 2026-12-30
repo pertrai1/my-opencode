@@ -50,3 +50,46 @@ test("global graph instructions route read-only reviews around the rebuild path"
   assert.match(writable ?? "", /When graph writes are allowed/);
   assert.match(writable, /list_graph_stats_tool.*build_or_update_graph_tool.*full_rebuild: true/);
 });
+
+// Static instruction contracts: these checks do not establish model adherence.
+const handoff = read("docs/agents/verification-evidence.md")
+  .split("\n## Reviewable PR descriptions and completion summaries\n")[1]
+  ?.split("\n## ")[0].replace(/\s+/g, " ") ?? "";
+
+test("PR handoff keeps the target template and summarizes each material file change", () => {
+  assert.match(handoff, /target repository's PR template/);
+  assert.match(handoff, /Overview/);
+  assert.match(handoff, /each materially changed file/);
+  assert.match(handoff, /group generated or repetitive files/);
+});
+
+test("PR verification makes before-and-after evidence and exact CI scope findable", () => {
+  assert.match(handoff, /Evidence-first verification/);
+  assert.match(handoff, /same frozen test or eval/);
+  assert.match(handoff, /observed baseline failure.*candidate result.*known-good control/);
+  assert.match(handoff, /CI run link.*tested revision/);
+  assert.match(handoff, /not run.*reason/);
+});
+
+test("reviewable artifacts are optional, attributable and safe to share", () => {
+  assert.match(handoff, /when it materially helps/);
+  assert.match(handoff, /artifact.*revision.*live or synthetic/);
+  assert.match(handoff, /redact sensitive data/);
+  assert.match(handoff, /does not replace/);
+});
+
+test("PR review focus is distinct from verification and preserves proportional review", () => {
+  assert.match(handoff, /Impact and review focus/);
+  assert.match(handoff, /review-risk rubric/);
+  assert.match(handoff, /For a mechanical change.*short/);
+  assert.match(handoff, /do not create a second report/);
+});
+
+test("optional rich handoffs keep numeric risk and material decisions visible", () => {
+  assert.match(handoff, /optional.*filled-segment meter/);
+  assert.match(handoff, /numeric score and risk label in text/);
+  assert.match(handoff, /<details>.*<summary>/);
+  assert.match(handoff, /Keep material findings, limits, and decisions visible/);
+  assert.match(handoff, /plain Markdown.*when.*not supported/);
+  assert.match(handoff, /no remote badge or tracking image/);
+});

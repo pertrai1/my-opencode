@@ -70,6 +70,52 @@ fully passing while a required check failed, was skipped, or was blocked.
 After edits, recheck affected behavior and update stale evidence; after publishing
 an authorized PR, bind CI results to its actual head SHA.
 
+## Reviewable PR descriptions and completion summaries
+
+Make completed work quick to assess for a human or another agent. Follow the
+target repository's PR template, required headings, and checklists when present;
+fit these three elements into the existing sections instead of adding duplicates.
+
+- **Overview:** Lead with the problem, the behavioral change, and intentional
+  exclusions. For a multi-file change, give each materially changed file a short
+  description of its purpose or behavioral effect (group generated or repetitive files
+  by purpose for large changes). Prefer a compact table or list to a diff narration.
+- **Evidence-first verification:** Tie material claims to specific checks and
+  outcomes using the evidence minimum above. For behavioral and agent/eval changes,
+  identify the same frozen test or eval used for the observed baseline failure,
+  candidate result, and known-good control. State when the baseline already passes,
+  cannot run, or conditions differ; do not infer an improvement from missing results.
+  Include a CI run link and tested revision when available, distinguishing the
+  PR head from a tested integration commit.
+  Label failed, blocked, or not run checks with the reason and remaining uncertainty.
+  Summarize meaningful results in the handoff; link to accessible, durable receipts
+  for detail instead of pasting large logs.
+- **Impact and review focus:** Include the existing [review-risk rubric](review-risk.md)
+  assessment separately from verification results. Name what could still go wrong,
+  the most important area for the human to inspect, and any unresolved decision.
+
+For renderers that support richer formatting, an optional text filled-segment meter
+can make the existing risk score easier to scan (for example, `■■■■■□ 5/6 (deep)`).
+Keep the numeric score and risk label in text and the canonical risk line intact;
+the meter represents that score, not confidence or approval. Use no remote badge
+or tracking image. Use a `<details>` element with a descriptive `<summary>` to collapse optional
+test receipts, long walkthroughs, or artifact detail. Keep material findings,
+limits, and decisions visible outside the disclosure. Fall back to plain Markdown with headings or links when
+the presentation is not supported. Do not depend on color or an image alone.
+
+Link to an appropriate supporting artifact when it materially helps a reviewer
+understand or reproduce the work (for example, a screenshot, recording,
+diagram, rendered report, or before/after test output). Identify the artifact's
+revision or snapshot, what it demonstrates, and whether it is live or synthetic.
+Use only authorized sharing destinations, redact sensitive data, and verify that
+links are accessible to the intended reviewer. An explanatory artifact does not
+replace a required behavioral check or prove a claim beyond what it actually shows.
+
+For a mechanical change, use a short summary and relevant check rather than a full
+three-part format. Keep evidence in existing reports or handoffs; do not create
+a second report or a visual merely to satisfy a checklist. This guidance grants no new permission
+to publish artifacts, post comments, or open or merge a PR.
+
 ## Challenge tests and assumptions
 
 Use the existing test-quality gate and test reviewer to ask what would disprove
