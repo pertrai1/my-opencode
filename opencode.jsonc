@@ -127,6 +127,8 @@
     { "action": "read", "resource": "*.env.example", "effect": "allow" },
     { "action": "glob", "resource": "*", "effect": "allow" },
     { "action": "grep", "resource": "*", "effect": "allow" },
+    // v2.7 Code Mode native API is separate from ordinary webfetch and shell.
+    { "action": "opencode_api", "resource": "*", "effect": "deny" },
     { "action": "webfetch", "resource": "*", "effect": "allow" },
     { "action": "websearch", "resource": "*", "effect": "allow" },
     { "action": "skill", "resource": "*", "effect": "allow" },
