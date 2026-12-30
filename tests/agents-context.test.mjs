@@ -127,15 +127,24 @@ test("optional rich handoffs keep numeric risk and material decisions visible", 
   assert.match(handoff, /no remote badge or tracking image/);
 });
 
-const styleGuide = read("docs/agents/style-guide.md");
-const attribution = styleGuide.split("\n## Agent attribution for external posts\n")[1]
-  ?.split("\n## ")[0].replace(/\s+/g, " ") ?? "";
+const attribution = read("docs/agents/agent-attribution.md").replace(/\s+/g, " ");
+
+test("a short global rule loads the attribution policy on demand", () => {
+  const { instructions } = yaml.load(read("opencode.jsonc").replace(/^\s*\/\/.*$/gm, ""));
+  assert.equal(instructions.some(path => path.includes("agent-attribution")), false);
+  const style = read("docs/agents/style-guide.md").replace(/\s+/g, " ");
+  assert.match(style, /Before posting agent-authored content through a human or shared account, load and follow the \[agent attribution policy\]\(agent-attribution\.md\)/);
+  assert.match(style, /installed at `~\/\.config\/opencode\/docs\/agents\/agent-attribution\.md`/);
+  assert.match(style, /Such content is never human approval/);
+  assert.doesNotMatch(style, /Prepared by <agent>/);
+});
 
 test("agent-authored shared-account posts visibly identify the agent and account", () => {
   assert.match(attribution, /When posting agent-authored content through a human or shared account, explicitly identify the actual agent and the account/);
   assert.match(attribution, /issue and PR descriptions, conversation comments, inline comments, and submitted reviews/);
   assert.match(attribution, /Keep attribution visible in each post, not only in an HTML comment or collapsed details/);
   assert.match(attribution, /Use one short attribution line for comments and reviews/);
+  assert.match(attribution, /`Prepared by <agent> \(<harness>\) on behalf of @<account>; advisory review, not human approval\.`/);
 });
 
 test("attribution does not fabricate metadata or grant human authorization", () => {
@@ -147,8 +156,8 @@ test("attribution does not fabricate metadata or grant human authorization", () 
 });
 
 test("handoffs and issue posting routes reference the canonical attribution policy", () => {
-  assert.match(handoff, /\[agent attribution policy\]\(style-guide\.md#agent-attribution-for-external-posts\)/);
+  assert.match(handoff, /\[agent attribution policy\]\(agent-attribution\.md\)/);
   assert.match(handoff, /include the publishing account and contributor role in this section rather than duplicating attribution/);
   const issueTracker = read("docs/agents/issue-tracker.md");
-  assert.match(issueTracker, /\[agent attribution policy\]\(style-guide\.md#agent-attribution-for-external-posts\)/);
+  assert.match(issueTracker.replace(/\s+/g, " "), /Before publishing agent-authored issue or PR content, follow the shared \[agent attribution policy\]\(agent-attribution\.md\)/);
 });

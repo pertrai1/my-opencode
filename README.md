@@ -123,6 +123,7 @@ Commands that find unknowns before implementation and build understanding after 
 
 - [Proposed review-risk rubric](docs/agents/review-risk.md) — start here for advisory risk assessments during PR preparation, change handoffs, and independent review; includes evidence requirements and suggested review depth.
 - [PR handoff guide](docs/agents/pr-handoff.md) — loaded on demand for PR descriptions and change handoffs; covers the changed-files table, reviewer decisions, verification table, and which model, agent, and harness did the work.
+- [Agent attribution policy](docs/agents/agent-attribution.md) — loaded on demand before an agent posts through a human or shared account; keeps the agent visible and separate from human approval.
 - `agents/architecture-boundary-reviewer.md` — narrow, diff-only companion to `architecture-reviewer`; checks changed dependency and public-API edges for boundary violations.
 - `agents/architecture-reviewer.md` — broader architectural reviewer for pre-implementation fitness and post-implementation drift.
 - [`/modularity-review [focus]`](commands/modularity-review.md) — ask the architecture reviewer which changes would require coordinated edits or releases. It samples existing code even with a clean working tree and returns findings in chat. Try `/modularity-review src/orders` or `/modularity-review why does replacing a payment provider affect checkout?`.
