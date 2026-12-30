@@ -100,3 +100,7 @@ the installed path `~/.config/opencode/docs/agents/review-risk.md`.
 Include its compact, evidence-backed assessment for the current revisions in the
 target repository. Refresh it after meaningful changes. The assessment is advisory
 and grants no publication permission.
+
+At the same point, load the [PR handoff guide](pr-handoff.md) and follow it for the
+PR description or completion summary. In a target repository, load it from
+the installed path `~/.config/opencode/docs/agents/pr-handoff.md`.
