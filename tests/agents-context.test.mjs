@@ -57,10 +57,20 @@ const handoff = read("docs/agents/verification-evidence.md")
   ?.split("\n## ")[0].replace(/\s+/g, " ") ?? "";
 
 test("PR handoff keeps the target template and summarizes each material file change", () => {
-  assert.match(handoff, /target repository's PR template/);
+  assert.match(handoff, /Follow the target repository's PR template/);
   assert.match(handoff, /Overview/);
   assert.match(handoff, /each materially changed file/);
   assert.match(handoff, /group generated or repetitive files/);
+});
+
+test("PR handoff is skimmable: file table, early decisions and a verification table", () => {
+  const [overview, verification = ""] = handoff.split("- **Evidence-first verification:**");
+  assert.match(overview, /use a compact table with one row for each materially changed file/);
+  assert.match(overview, /must decide something, list those decisions directly after the overview/);
+  assert.match(overview, /Omit the list when there are none/);
+  assert.match(verification, /three or more checks, use a compact table with one row per check and its result/);
+  assert.match(verification, /Include failed, blocked, and not run checks as rows/);
+  assert.match(verification, /state what the results do not prove directly below the table/);
 });
 
 test("PR verification makes before-and-after evidence and exact CI scope findable", () => {
@@ -69,12 +79,19 @@ test("PR verification makes before-and-after evidence and exact CI scope findabl
   assert.match(handoff, /observed baseline failure.*candidate result.*known-good control/);
   assert.match(handoff, /CI run link.*tested revision/);
   assert.match(handoff, /not run.*reason/);
+  assert.match(handoff, /do not infer an improvement from missing results/);
+});
+
+test("CI evidence names the tested commit without conflicting head-SHA rules", () => {
+  assert.match(protocol, /bind CI results to the commit CI actually tested/);
+  assert.match(handoff, /distinguishing the PR head from a tested integration commit/);
+  assert.doesNotMatch(protocol, /bind CI results to its actual head SHA/);
 });
 
 test("reviewable artifacts are optional, attributable and safe to share", () => {
   assert.match(handoff, /when it materially helps/);
   assert.match(handoff, /artifact.*revision.*live or synthetic/);
-  assert.match(handoff, /redact sensitive data/);
+  assert.match(handoff, /Use only authorized sharing destinations, redact sensitive data/);
   assert.match(handoff, /does not replace/);
 });
 
@@ -83,11 +100,13 @@ test("PR review focus is distinct from verification and preserves proportional r
   assert.match(handoff, /review-risk rubric/);
   assert.match(handoff, /For a mechanical change.*short/);
   assert.match(handoff, /do not create a second report/);
+  assert.match(handoff, /This guidance grants no new permission to publish artifacts, post comments, or open or merge a PR/);
 });
 
 test("optional rich handoffs keep numeric risk and material decisions visible", () => {
   assert.match(handoff, /optional.*filled-segment meter/);
   assert.match(handoff, /numeric score and risk label in text/);
+  assert.match(handoff, /the meter represents that score, not confidence or approval/);
   assert.match(handoff, /<details>.*<summary>/);
   assert.match(handoff, /Keep material findings, limits, and decisions visible/);
   assert.match(handoff, /plain Markdown.*when.*not supported/);

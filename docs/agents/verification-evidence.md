@@ -68,7 +68,8 @@ failure from an environment restriction or an unresolved cause, and do not infer
 that an environment-blocked check would pass elsewhere. Never call verification
 fully passing while a required check failed, was skipped, or was blocked.
 After edits, recheck affected behavior and update stale evidence; after publishing
-an authorized PR, bind CI results to its actual head SHA.
+an authorized PR, bind CI results to the commit CI actually tested and relate it
+to the PR head SHA.
 
 ## Reviewable PR descriptions and completion summaries
 
@@ -77,9 +78,12 @@ target repository's PR template, required headings, and checklists when present;
 fit these three elements into the existing sections instead of adding duplicates.
 
 - **Overview:** Lead with the problem, the behavioral change, and intentional
-  exclusions. For a multi-file change, give each materially changed file a short
-  description of its purpose or behavioral effect (group generated or repetitive files
-  by purpose for large changes). Prefer a compact table or list to a diff narration.
+  exclusions. For a multi-file change, use a compact table with one row for each
+  materially changed file and its purpose or behavioral effect (group generated or
+  repetitive files by purpose for large changes). Do not narrate the diff.
+  When the reviewer must decide something, list those decisions directly after
+  the overview, each with the tradeoff or alternative. Omit the list when there
+  are none.
 - **Evidence-first verification:** Tie material claims to specific checks and
   outcomes using the evidence minimum above. For behavioral and agent/eval changes,
   identify the same frozen test or eval used for the observed baseline failure,
@@ -87,12 +91,15 @@ fit these three elements into the existing sections instead of adding duplicates
   cannot run, or conditions differ; do not infer an improvement from missing results.
   Include a CI run link and tested revision when available, distinguishing the
   PR head from a tested integration commit.
+  When reporting three or more checks, use a compact table with one row per check
+  and its result. Include failed, blocked, and not run checks as rows, and state
+  what the results do not prove directly below the table.
   Label failed, blocked, or not run checks with the reason and remaining uncertainty.
   Summarize meaningful results in the handoff; link to accessible, durable receipts
   for detail instead of pasting large logs.
 - **Impact and review focus:** Include the existing [review-risk rubric](review-risk.md)
-  assessment separately from verification results. Name what could still go wrong,
-  the most important area for the human to inspect, and any unresolved decision.
+  assessment separately from verification results. Name what could still go wrong
+  and the most important area for the human to inspect.
 
 For renderers that support richer formatting, an optional text filled-segment meter
 can make the existing risk score easier to scan (for example, `■■■■■□ 5/6 (deep)`).
