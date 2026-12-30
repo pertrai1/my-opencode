@@ -68,7 +68,8 @@ failure from an environment restriction or an unresolved cause, and do not infer
 that an environment-blocked check would pass elsewhere. Never call verification
 fully passing while a required check failed, was skipped, or was blocked.
 After edits, recheck affected behavior and update stale evidence; after publishing
-an authorized PR, bind CI results to its actual head SHA.
+an authorized PR, bind CI results to the commit CI actually tested and relate it
+to the PR head SHA.
 
 ## Challenge tests and assumptions
 
