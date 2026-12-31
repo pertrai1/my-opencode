@@ -142,6 +142,79 @@ does not affect the result. No export, raw log,
 session scan, or shared promotion is performed. Other cases retain their
 existing evidence assertions and do not assert a recommendation.
 
+## Selected history sources (OpenCode 2.7.0 / CASS 0.12.0)
+
+Prefer an explicitly selected native JSON export for exact call evidence. Use
+CASS only as an optional local locator when an eligible index already exists;
+do not install, migrate, or build an index to perform discovery.
+
+| Source and evidence level | Exact tool arguments | Linked result / execution state | Session boundary |
+| --- | --- | --- | --- |
+| OpenCode 2.7.0 native export, actual synthetic transfer | Preserved | Both preserved, under the same tool part | Explicit selected session only; child export retains parent reference |
+| OpenCode 2.7.0 sanitized export, actual synthetic transfer | Not preserved | Output masked; tool identity and state remain | Explicit selected session only |
+| CASS 0.12.0 normalized ingestion, source only | Structured call ID and arguments retained | Generic output/error text is separate; no per-call result or execution state in normalized invocation | Message/session metadata retained; root/child behavior version-dependent |
+| CASS 0.12.0 archive-backed `view --json`, source only | Not exposed as structured invocation fields | Flattened message content; no structured link or state | Explicit archive conversation ID/source/path selectors matter |
+
+The native result is a transfer of **invented, settled** records; it is not evidence
+that Graph ran, that real history is complete, or that the user's installed version
+behaves identically. Import and export both filter unsettled messages, so a transfer
+round trip cannot isolate the exporter's omission of an unfinished assistant turn.
+The [v2.7.0 transfer service](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/session/transfer.ts)
+shows the filter and sanitizer. Redaction can preserve identity while losing the
+base and outcome required to grade the invocation. Distinct placeholders do not
+recover those values.
+
+The [CASS normalized connector](https://github.com/Dicklesworthstone/franken_agent_detection/blob/bb07e086d7c1f73335e74798004ab1df92836733/src/connectors/opencode.rs#L1668-L1757),
+pinned by the [0.12.0 lockfile](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/Cargo.lock#L1749-L1752),
+extracts calls separately from generic output text. If two calls have different
+bases and identical visible file lists, moving an output between those calls need
+not change the flattened text plus invocation records. Do not infer linkage from
+adjacency. The [archive projection](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/src/lib.rs#L111385-L111403)
+emits role/content and optional time/author; the
+[archive serializer](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/src/lib.rs#L111696-L111714)
+uses it. A different surface that proves the exact linkage can be evaluated on its
+own merits. [CASS #613](https://github.com/Dicklesworthstone/coding_agent_session_search/issues/613)
+describes a root/child filtering fix on upstream main, not a verified feature
+of released 0.12.0 or an installed local CLI.
+
+### Reproduce the native comparison
+
+This optional standalone probe needs Python 3 and an existing verified upstream
+OpenCode 2.7.0 executable. It downloads nothing and does not run as part of CI.
+Do not point it at an untrusted executable. The tested artifact was the official
+[Linux x64 glibc release](https://github.com/anomalyco/opencode/releases/tag/v2.7.0)
+(`opencode-linux-x64.tar.gz`, SHA-256
+`da3079ad0a80fa2c4c751ac5a14e1d6f7877f2529cbc417a039fe563e7171c60`).
+The archive digest was checked before extraction and execution.
+
+```sh
+python3 evals/improve-discovery/native-transfer-probe.py /path/to/verified/opencode
+```
+
+The probe uses a fresh temporary fixture project, HOME and all four XDG roots,
+a checked file-backed database path, and a private server for each transfer.
+Only its own synthetic fixture files are imported; it makes no agent/model call
+and prints categorical outcomes, not transcripts. The import check requires the
+fresh expected ID in stdout because the
+[CLI import conflict branch](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/cli/src/commands/handlers/session/import.ts)
+can return normally after a 409.
+
+On 2026-12-31 the exact release passed two independent disposable round trips
+(Python 3.12.16, Linux x64/glibc 2.41). In the final probe:
+
+- Both imports confirmed the exact new session IDs.
+- Baseline: both sanitized exports failed exact argument and linked-result
+  retention, while scoped identity/state controls passed.
+- Candidate source: both unsanitized native exports retained exact arguments,
+  linked results, scoped identity/state and parent relationship; neither exported
+  the other session's message.
+- Four of four expected retention outcomes passed; no model, Graph, personal
+  history, or CASS CLI/index was run.
+
+This is source selection evidence, not an agent improvement score. Real selected
+history and an eligible CASS comparison remain unverified. Never widen access
+when a session or index is unavailable; keep the result unverified.
+
 ## Run offline
 
 From the repository root with its pinned dependencies installed:
@@ -157,5 +230,5 @@ PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_CONFIG_DIR=.p
 Passing means the classifier recognized the expected result, not that the
 recorded behavior was correct. Echo replays fixed inputs without a model or paid
 calls. There is no live-agent baseline. Next slices: evaluate explicitly
-selected export inputs and distinct-session recurrence locally, then decide
+real selected export inputs and distinct-session recurrence locally, then decide
 whether to pilot on opt-in input.
