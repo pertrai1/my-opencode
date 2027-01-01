@@ -63,6 +63,18 @@ def grade(payload, expected):
             actual["state"]["content"] == tool["state"]["content"])
 
 
+def require_masked(payload, expected):
+    """Check only the two fixture fields in the pinned completed-tool sanitizer."""
+    message = expected["messages"][0]
+    mid = message["id"]
+    state = payload["messages"][0]["content"][0]["state"]
+    require(state["input"] == {"redacted": f"tool-input:{mid}"},
+            "completed input not fully replaced")
+    require(state["content"] == [{"type": "text",
+                                  "text": f"[redacted:tool-output:{mid}]"}],
+            "completed text result not fully replaced")
+
+
 def run(binary, directory):
     for name in ("home", "config", "data", "cache", "state", "fixture", "tmp"):
         (directory / name).mkdir()
@@ -110,13 +122,56 @@ def run(binary, directory):
             observed = json.loads(cli("session", "export", sid, *flags))
             outcome = grade(observed, record)
             require(outcome == expected, f"{mode} {sid}: unexpected evidence preservation")
+            if mode == "sanitized":
+                require_masked(observed, record)
+            masking = "; fixture mask verified" if mode == "sanitized" else ""
             print(f"{mode} {sid}: scope/identity/state retained; "
-                  f"exact args={outcome[0]}, linked result={outcome[1]}", flush=True)
+                  f"exact args={outcome[0]}, linked result={outcome[1]}{masking}", flush=True)
+
+
+def self_test():
+    from copy import deepcopy
+
+    fixture_record = fixture("tip", "tip-B", Path("/fixture"))
+    complete = deepcopy(fixture_record)
+    state = complete["messages"][0]["content"][0]["state"]
+    mid = complete["messages"][0]["id"]
+    state["input"] = {"redacted": f"tool-input:{mid}"}
+    state["content"] = [{"type": "text", "text": f"[redacted:tool-output:{mid}]"}]
+    partial = deepcopy(fixture_record)
+    state = partial["messages"][0]["content"][0]["state"]
+    del state["input"]["detail_level"]
+    state["content"].append({"type": "text", "text": "extra"})
+
+    def accepts(payload, mode):
+        want = (False, False) if mode == "sanitized" else (True, True)
+        try:
+            outcome = grade(payload, fixture_record)
+            require(outcome == want, "wrong retention")
+            if mode == "sanitized":
+                require_masked(payload, fixture_record)
+            return True
+        except RuntimeError:
+            return False
+
+    cases = [("partial", partial, "sanitized", False),
+             ("masked", complete, "sanitized", True),
+             ("native", fixture_record, "native", True)]
+    matches = 0
+    for name, payload, mode, expected in cases:
+        got = accepts(payload, mode)
+        print(f"{name}: accepted={got} expected={expected}")
+        matches += got == expected
+    require(matches == 3, "masking regression")
+    print("PASS: 3/3 masking regression controls")
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        sys.exit(0)
     if len(sys.argv) != 2:
-        sys.exit("usage: python3 native-transfer-probe.py /path/to/verified/opencode")
+        sys.exit("usage: python3 native-transfer-probe.py /path/to/verified/opencode | --self-test")
     binary = Path(sys.argv[1]).resolve(strict=True)
     # Force a fresh workspace outside the caller's repository/profile.
     with tempfile.TemporaryDirectory(prefix="improve-synthetic-", dir="/tmp") as tmp:

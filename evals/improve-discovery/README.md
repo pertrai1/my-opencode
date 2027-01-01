@@ -151,7 +151,7 @@ do not install, migrate, or build an index to perform discovery.
 | Source and evidence level | Exact tool arguments | Linked result / execution state | Session boundary |
 | --- | --- | --- | --- |
 | OpenCode 2.7.0 native export, actual synthetic transfer | Preserved | Both preserved, under the same tool part | Explicit selected session only; child export retains parent reference |
-| OpenCode 2.7.0 sanitized export, actual synthetic transfer | Not preserved | Output masked; tool identity and state remain | Explicit selected session only |
+| OpenCode 2.7.0 sanitized export, actual synthetic transfer | Exact input not retained | Exact result content not retained; tool identity and state remain | Explicit selected session only |
 | CASS 0.12.0 normalized ingestion, source only | Structured call ID and arguments retained | Generic output/error text is separate; no per-call result or execution state in normalized invocation | Message/session metadata retained; root/child behavior version-dependent |
 | CASS 0.12.0 archive-backed `view --json`, source only | Not exposed as structured invocation fields | Flattened message content; no structured link or state | Explicit archive conversation ID/source/path selectors matter |
 
@@ -162,7 +162,15 @@ round trip cannot isolate the exporter's omission of an unfinished assistant tur
 The [v2.7.0 transfer service](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/session/transfer.ts)
 shows the filter and sanitizer. Redaction can preserve identity while losing the
 base and outcome required to grade the invocation. Distinct placeholders do not
-recover those values.
+recover those values. The probe is a retention check for selected session IDs and
+completed tool parts, not a workspace-boundary or safe-to-share test. It verifies
+the specific completed synthetic input and text-result redaction markers, not
+that all sensitive fields are absent. For example, the tagged sanitizer spreads
+structured error objects in some branches; the
+[error schema](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/schema/src/session-error.ts)
+allows free-text messages and response bodies. Never upload a native or sanitized
+export; compare exact evidence locally and separately validate a strictly
+allowlisted outgoing summary before any authorized model call or sharing.
 
 The [CASS normalized connector](https://github.com/Dicklesworthstone/franken_agent_detection/blob/bb07e086d7c1f73335e74798004ab1df92836733/src/connectors/opencode.rs#L1668-L1757),
 pinned by the [0.12.0 lockfile](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/Cargo.lock#L1749-L1752),
@@ -177,6 +185,21 @@ own merits. [CASS #613](https://github.com/Dicklesworthstone/coding_agent_sessio
 describes a root/child filtering fix on upstream main, not a verified feature
 of released 0.12.0 or an installed local CLI.
 
+### Optional CASS locator preflight (not executed)
+
+Ordinary search can maintain a stale archive. The pinned [0.12.0 search flags](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/README.md#L1733-L1751)
+document `search --no-maintenance` as strict read-only retrieval. Check installed
+version and help first without reading history; require an eligible existing local
+archive and an unambiguous, explicitly selected session handle and workspace.
+Only use bounded lexical search with `--no-maintenance`, `--source local`,
+`--agent opencode`, `--workspace` and `--sessions-from` constrained to that
+single selected handle, plus a query, timeout, result limit and minimal fields.
+Stop if any filter is unsupported, the handle is ambiguous, the archive is stale
+or unready, or the result is incomplete or timed out. Do not drop the constraint,
+install, migrate, refresh, repair, or broaden access. A match locates evidence;
+it does not prove exact call/result linkage. No installed version, eligible
+archive, or locator runtime was checked here.
+
 ### Reproduce the native comparison
 
 This optional standalone probe needs Python 3 and an existing verified upstream
@@ -188,6 +211,7 @@ Do not point it at an untrusted executable. The tested artifact was the official
 The archive digest was checked before extraction and execution.
 
 ```sh
+python3 evals/improve-discovery/native-transfer-probe.py --self-test
 python3 evals/improve-discovery/native-transfer-probe.py /path/to/verified/opencode
 ```
 
@@ -210,6 +234,17 @@ On 2026-12-31 the exact release passed two independent disposable round trips
   the other session's message.
 - Four of four expected retention outcomes passed; no model, Graph, personal
   history, or CASS CLI/index was run.
+
+The `--self-test` regression checks a frozen partial-retention mutant (base and
+original output remain, but another input key is removed and a result appended),
+a fully masked positive, and an exact native control. The previous difference-only
+grade falsely accepted the mutant (2/3 controls); the marker check rejects it
+(3/3). These are local synthetic predicate controls, not a real privacy incident.
+On 2027-01-01 the verified 2.7.0 release passed the strengthened isolated
+probe: both sanitized completed-tool inputs and text results matched the exact
+message-ID-derived masks (2/2), both native controls preserved exact fields
+(2/2), and all four selected-session identity/state checks passed. No real-history
+redaction or disclosure was tested.
 
 This is source selection evidence, not an agent improvement score. Real selected
 history and an eligible CASS comparison remain unverified. Never widen access
