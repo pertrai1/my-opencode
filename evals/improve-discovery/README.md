@@ -191,14 +191,30 @@ Ordinary search can maintain a stale archive. The pinned [0.12.0 search flags](h
 document `search --no-maintenance` as strict read-only retrieval. Check installed
 version and help first without reading history; require an eligible existing local
 archive and an unambiguous, explicitly selected session handle and workspace.
-Only use bounded lexical search with `--no-maintenance`, `--source local`,
-`--agent opencode`, `--workspace` and `--sessions-from` constrained to that
-single selected handle, plus a query, timeout, result limit and minimal fields.
-Stop if any filter is unsupported, the handle is ambiguous, the archive is stale
-or unready, or the result is incomplete or timed out. Do not drop the constraint,
-install, migrate, refresh, repair, or broaden access. A match locates evidence;
-it does not prove exact call/result linkage. No installed version, eligible
-archive, or locator runtime was checked here.
+Use bounded lexical search with `--mode lexical`, `--no-maintenance`,
+`--source local`, `--agent opencode`, `--workspace`, `--robot --robot-meta`
+and `--sessions-from`, plus a query, nonzero timeout, result limit and minimal
+fields. The pinned [session-path contract](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/README.md#L1591-L1608)
+takes a file containing one selected source path, or stdin with `-`, not a
+session ID as the flag value. A shared database path is not a unique session
+selector; if the path cannot be mapped unambiguously to the selected session,
+stop rather than searching broadly.
+
+Inspect the local [robot receipt](https://github.com/Dicklesworthstone/coding_agent_session_search/blob/v0.12.0/docs/ROBOT_MODE.md#L53-L65):
+match `_meta.effective.db_path` and `_meta.effective.filters` to the intended
+archive, local source, OpenCode agent, workspace and single path. Verify
+`_meta.search_mode`, `_meta.state`, `_meta.index_freshness`, completeness and
+`budget.timed_out: false`; treat a stale `_warning` or reported incomplete
+search as unverified. Confirm hit identities match the selected session, not
+just the requested filter or preset field name. Exit 0 with empty hits and `budget.timed_out: true`
+is unverified, not a completed no-match. Even a verified empty response means
+only no match in that completed bounded search, not no historical evidence.
+
+Stop on unsupported filters, ambiguous identities, stale/unready archive,
+missing receipt fields, or incomplete/timed-out results. Do not drop constraints,
+install, migrate, refresh, repair, or broaden access. Keep paths and receipt
+content local; a verified hit locates evidence, not exact call/result linkage.
+No installed version, eligible archive, or locator runtime was checked here.
 
 ### Reproduce the native comparison
 
